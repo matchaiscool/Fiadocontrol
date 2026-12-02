@@ -55,6 +55,10 @@ public class Fiado {
     @Column(name = "tasa_compensatoria_aplicada", nullable = false, precision = 14, scale = 8)
     private BigDecimal tasaCompensatoriaAplicada;
 
+    /** TED (7 decimales) congelada al registrar la compra. */
+    @Column(name = "ted_aplicada", precision = 10, scale = 7)
+    private BigDecimal tedAplicada;
+
     @Column(nullable = false, length = 20)
     @Builder.Default
     private String estado = "ACTIVO"; // ACTIVO | PAGADO | VENCIDO

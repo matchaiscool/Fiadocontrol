@@ -10,6 +10,8 @@ import { ClientesListComponent } from './features/clientes/clientes-list.compone
 import { ClienteFormComponent } from './features/clientes/cliente-form.component';
 import { RegistrarFiadoComponent } from './features/fiados/registrar-fiado.component';
 import { CronogramaPagosComponent } from './features/fiados/cronograma-pagos.component';
+import { EstadosCuentaComponent } from './features/cobranza/estados-cuenta.component';
+import { PagosCobranzaComponent } from './features/cobranza/pagos-cobranza.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -28,6 +30,8 @@ export const routes: Routes = [
       { path: 'fiados/nuevo', component: RegistrarFiadoComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'fiados/lista', component: CronogramaPagosComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'fiados/:id/cronograma', component: CronogramaPagosComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'estados-cuenta', component: EstadosCuentaComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'pagos', component: PagosCobranzaComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
