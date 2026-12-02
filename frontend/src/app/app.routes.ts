@@ -6,6 +6,8 @@ import { TiendasComponent } from './features/admin/tiendas.component';
 import { UsuariosComponent } from './features/admin/usuarios.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CatalogoComponent } from './features/catalogo/catalogo.component';
+import { ClientesListComponent } from './features/clientes/clientes-list.component';
+import { ClienteFormComponent } from './features/clientes/cliente-form.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -18,6 +20,9 @@ export const routes: Routes = [
       { path: 'usuarios', component: UsuariosComponent, canActivate: [roleGuard(['ADMIN_SISTEMA', 'ADMIN_TIENDA'])] },
       { path: 'dashboard', component: DashboardComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'catalogo', component: CatalogoComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'clientes', component: ClientesListComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'clientes/nuevo', component: ClienteFormComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'clientes/:id/editar', component: ClienteFormComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
