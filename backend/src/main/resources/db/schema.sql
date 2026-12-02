@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS productos_servicios (
 
 CREATE TABLE IF NOT EXISTS clientes (
     id_cliente SERIAL PRIMARY KEY,
-    id_usuario INT NOT NULL UNIQUE REFERENCES usuarios(id_usuario),
+    id_usuario INT NOT NULL REFERENCES usuarios(id_usuario),
     id_tienda INT NOT NULL REFERENCES tiendas(id_tienda),
     nombres VARCHAR(80) NOT NULL,
     apellidos VARCHAR(80) NOT NULL,
@@ -72,6 +72,9 @@ CREATE TABLE IF NOT EXISTS clientes (
     estado_activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT uq_cliente_dni_tienda UNIQUE (id_tienda, dni)
 );
+-- Un usuario puede ser cliente de varias tiendas (una vez en cada una)
+ALTER TABLE clientes DROP CONSTRAINT IF EXISTS clientes_id_usuario_key;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cliente_usuario_tienda ON clientes (id_usuario, id_tienda);
 
 CREATE TABLE IF NOT EXISTS estados_cuenta (
     id_estado_cuenta SERIAL PRIMARY KEY,

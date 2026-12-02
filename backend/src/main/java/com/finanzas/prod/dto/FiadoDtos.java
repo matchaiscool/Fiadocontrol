@@ -4,8 +4,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -39,6 +41,29 @@ public class FiadoDtos {
 
             @DecimalMin(value = "1", message = "El tipo de cambio debe ser soles por dólar (1 o más)")
             BigDecimal tipoCambio // solo para clientes en USD
+    ) {}
+
+    /** Compra hecha por el cliente. Los datos personales solo se piden si aún no tiene una cuenta. */
+    public record CompraRequest(
+            @NotNull(message = "La tienda es obligatoria")
+            Integer idTienda,
+
+            @NotBlank(message = "La modalidad es obligatoria")
+            @Pattern(regexp = "FIN_MES|CUOTAS_FRANCES", message = "La modalidad no es válida")
+            String modalidadPago,
+
+            @Min(1)
+            Integer plazoMeses,
+
+            @Valid @NotEmpty(message = "Elija al menos un producto")
+            List<ItemCompraRequest> items,
+
+            @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 dígitos")
+            String dni,
+
+            @Size(max = 200) String direccion,
+
+            @Size(max = 15) String telefono
     ) {}
 
     public record CuotaResponse(
@@ -87,6 +112,7 @@ public class FiadoDtos {
 
     public record FiadoResponse(
             Integer idFiado,
+            String nombreTienda,
             Integer idCliente,
             String clienteNombre,
             String clienteDni,

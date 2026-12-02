@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             details.put(error.getField(), error.getDefaultMessage());
         }
-        return buildResponse(HttpStatus.BAD_REQUEST, "Error de validación en los datos ingresados.", details);
+        return buildResponse(HttpStatus.BAD_REQUEST, "Revise los datos: " + String.join(". ", details.values()), details);
     }
 
     @ExceptionHandler(Exception.class)

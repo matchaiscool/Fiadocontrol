@@ -67,7 +67,7 @@ Regla de tabla: `CONSTRAINT uq_producto_codigo_tienda UNIQUE (id_tienda, codigo)
 | Campo | Tipo | Reglas |
 |---|---|---|
 | `id_cliente` | SERIAL | PRIMARY KEY |
-| `id_usuario` | INT | NOT NULL UNIQUE REFERENCES usuarios(id_usuario) |
+| `id_usuario` | INT | NOT NULL REFERENCES usuarios(id_usuario) |
 | `id_tienda` | INT | NOT NULL REFERENCES tiendas(id_tienda) |
 | `nombres` | VARCHAR(80) | NOT NULL |
 | `apellidos` | VARCHAR(80) | NOT NULL |
@@ -91,6 +91,8 @@ Regla de tabla: `CONSTRAINT uq_producto_codigo_tienda UNIQUE (id_tienda, codigo)
 | `estado_activo` | BOOLEAN | NOT NULL DEFAULT TRUE |
 
 Regla de tabla: `CONSTRAINT uq_cliente_dni_tienda UNIQUE (id_tienda, dni)`
+
+Índice único: `uq_cliente_usuario_tienda (id_usuario, id_tienda)`
 
 ### `estados_cuenta`
 

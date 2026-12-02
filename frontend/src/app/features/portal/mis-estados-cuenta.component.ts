@@ -17,10 +17,11 @@ import { EstadoDetalleComponent } from '../cobranza/estado-detalle.component';
     <div class="card">
       <div class="table-wrapper">
         <table class="data-table">
-          <thead><tr><th>Período</th><th>Fecha de pago</th><th class="text-right">Total</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th>Tienda</th><th>Período</th><th>Fecha de pago</th><th class="text-right">Total</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             @for (e of estados(); track e.idEstadoCuenta) {
               <tr>
+                <td>{{ e.nombreTienda }}</td>
                 <td>{{ e.periodoMes }}/{{ e.periodoAnio }}</td>
                 <td>{{ e.fechaPagoPactada | date:'dd/MM/yyyy' }}</td>
                 <td class="text-right">{{ simbolo(e.moneda) }} {{ e.montoTotalExigible | number:'1.2-2' }}</td>
@@ -28,7 +29,7 @@ import { EstadoDetalleComponent } from '../cobranza/estado-detalle.component';
                 <td class="text-right"><button type="button" class="btn btn-outline btn-sm" (click)="ver(e.idEstadoCuenta)">Ver</button></td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty-state">No tiene estados de cuenta.</td></tr>
+              <tr><td colspan="6" class="empty-state">No tiene estados de cuenta.</td></tr>
             }
           </tbody>
         </table>

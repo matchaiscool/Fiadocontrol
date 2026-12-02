@@ -12,7 +12,7 @@ import java.util.Optional;
 
 public interface FiadoRepository extends JpaRepository<Fiado, Integer> {
     List<Fiado> findByTiendaIdTiendaOrderByIdFiadoDesc(Integer idTienda);
-    List<Fiado> findByClienteIdClienteOrderByFechaHoraCompraDesc(Integer idCliente);
+    List<Fiado> findByClienteUsuarioIdUsuarioOrderByFechaHoraCompraDesc(Integer idUsuario);
     Optional<Fiado> findByIdFiadoAndTiendaIdTienda(Integer idFiado, Integer idTienda);
     List<Fiado> findByEstadoCuentaIdEstadoCuentaOrderByFechaHoraCompraAsc(Integer idEstadoCuenta);
     List<Fiado> findByClienteIdClienteAndModalidadPagoAndEstadoAndEstadoCuentaIsNullAndFechaPagoCicloBetween(

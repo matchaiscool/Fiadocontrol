@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface ProductoServicioRepository extends JpaRepository<ProductoServicio, Integer> {
     List<ProductoServicio> findByTiendaIdTiendaOrderByIdProductoDesc(Integer idTienda);
+    List<ProductoServicio> findByEstadoActivoTrueAndTiendaEstadoActivoTrueOrderByNombreAsc();
     boolean existsByTiendaIdTiendaAndCodigoIgnoreCase(Integer idTienda, String codigo);
     Optional<ProductoServicio> findByIdProductoAndTiendaIdTienda(Integer idProducto, Integer idTienda);
 }

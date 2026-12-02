@@ -123,9 +123,11 @@ interface UsuarioItem {
                   </span>
                 </td>
                 <td class="text-right">
-                  <button type="button" class="btn btn-outline btn-sm" (click)="toggleEstado(u)">
-                    {{ u.estadoActivo ? 'Desactivar' : 'Activar' }}
-                  </button>
+                  @if (isSysAdmin()) {
+                    <button type="button" class="btn btn-outline btn-sm" (click)="toggleEstado(u)">
+                      {{ u.estadoActivo ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  }
                 </td>
               </tr>
             } @empty {

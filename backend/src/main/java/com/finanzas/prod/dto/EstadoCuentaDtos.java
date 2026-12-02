@@ -30,8 +30,7 @@ public class EstadoCuentaDtos {
             BigDecimal subtotal
     ) {}
 
-    public record EstadoCuentaResponse(
-            Integer idEstadoCuenta,
+    public record EstadoCuentaResponse(Integer idEstadoCuenta, String nombreTienda,
             Integer idCliente,
             String clienteNombre,
             String clienteDni,

@@ -80,10 +80,7 @@ public class AuthService {
                     .orElse(new TiendaInfo(null, null));
         }
         if (usuario.getRol() == Rol.CLIENTE) {
-            return usuarioRepository.findClienteTiendaIdByUsuarioId(usuario.getIdUsuario())
-                    .flatMap(tiendaRepository::findById)
-                    .map(t -> new TiendaInfo(t.getIdTienda(), t.getNombreComercial()))
-                    .orElse(new TiendaInfo(null, null));
+            return new TiendaInfo(null, null); // puede pertenecer a varias tiendas
         }
         return new TiendaInfo(null, "Plataforma Global");
     }
