@@ -28,10 +28,11 @@ public class EstadoCuentaService {
 
     @Transactional(readOnly = true)
     public List<EstadoCuentaResponse> listar(Integer idCliente, UsuarioPrincipal principal) {
-        return estadoRepository.findByTiendaIdTiendaOrderByFechaCorteDesc(requireTienda(principal)).stream()
-                .filter(e -> idCliente == null || e.getCliente().getIdCliente().equals(idCliente))
-                .map(e -> toResponse(e, List.of()))
-                .toList();
+        Integer idTienda = principal.requireTienda();
+        List<EstadoCuenta> estados = idCliente == null
+                ? estadoRepository.findByTiendaIdTiendaOrderByFechaCorteDesc(idTienda)
+                : estadoRepository.findByTiendaIdTiendaAndClienteIdClienteOrderByFechaCorteDesc(idTienda, idCliente);
+        return estados.stream().map(e -> toResponse(e, List.of())).toList();
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +46,7 @@ public class EstadoCuentaService {
      */
     @Transactional
     public EstadoCuentaResponse generar(GenerarRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         YearMonth periodo;
         if (req.anio() != null && req.mes() != null) {
             periodo = YearMonth.of(req.anio(), req.mes());
@@ -126,7 +127,7 @@ public class EstadoCuentaService {
     }
 
     private EstadoCuenta buscar(Integer id, UsuarioPrincipal principal) {
-        return estadoRepository.findByIdEstadoCuentaAndTiendaIdTienda(id, requireTienda(principal))
+        return estadoRepository.findByIdEstadoCuentaAndTiendaIdTienda(id, principal.requireTienda())
                 .orElseThrow(() -> new ResourceNotFoundException("Estado de cuenta no encontrado"));
     }
 
@@ -165,17 +166,10 @@ public class EstadoCuentaService {
                 .collect(Collectors.joining(", "));
     }
 
-    private Integer requireTienda(UsuarioPrincipal principal) {
-        if (principal.getIdTienda() == null) {
-            throw new BusinessException("El usuario no está asociado a un comercio.");
-        }
-        return principal.getIdTienda();
-    }
-
     public EstadoCuentaResponse toResponse(EstadoCuenta e, List<LineaResponse> lineas) {
         Cliente c = e.getCliente();
         boolean vencido = "EMITIDO".equals(e.getEstado()) && LocalDate.now().isAfter(e.getFechaPagoPactada());
-        return new EstadoCuentaResponse(e.getIdEstadoCuenta(), c.getIdCliente(), c.getNombres() + " " + c.getApellidos(),
+        return new EstadoCuentaResponse(e.getIdEstadoCuenta(), c.getIdCliente(), c.getNombreCompleto(),
                 c.getDni(), c.getMoneda(), e.getPeriodoMes(), e.getPeriodoAnio(), e.getFechaCorte(), e.getFechaPagoPactada(),
                 e.getTotalCapital(), e.getTotalInteresCompensatorio(), e.getTotalInteresMoratorio(),
                 e.getMontoTotalExigible(), vencido ? "VENCIDO" : e.getEstado(), lineas);

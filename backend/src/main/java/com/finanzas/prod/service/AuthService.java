@@ -37,17 +37,7 @@ public class AuthService {
             throw new BadCredentialsException("Credenciales inválidas");
         }
 
-        TiendaInfo tiendaInfo = resolveTiendaInfo(usuario);
-        String token = jwtUtil.generateToken(
-                usuario.getIdUsuario(),
-                usuario.getEmail(),
-                usuario.getRol(),
-                tiendaInfo.idTienda(),
-                usuario.getNombres(),
-                usuario.getApellidos()
-        );
-
-        return new AuthResponse(token, toProfile(usuario, tiendaInfo));
+        return toAuthResponse(usuario, resolveTiendaInfo(usuario));
     }
 
     @Transactional
@@ -73,16 +63,7 @@ public class AuthService {
                 .build();
 
         usuarioRepository.save(nuevo);
-        TiendaInfo tiendaInfo = new TiendaInfo(null, null);
-        String token = jwtUtil.generateToken(
-                nuevo.getIdUsuario(),
-                nuevo.getEmail(),
-                nuevo.getRol(),
-                null,
-                nuevo.getNombres(),
-                nuevo.getApellidos()
-        );
-        return new AuthResponse(token, toProfile(nuevo, tiendaInfo));
+        return toAuthResponse(nuevo, new TiendaInfo(null, null));
     }
 
     public UserProfileDto getCurrentUser(UsuarioPrincipal principal) {
@@ -105,6 +86,18 @@ public class AuthService {
                     .orElse(new TiendaInfo(null, null));
         }
         return new TiendaInfo(null, "Plataforma Global");
+    }
+
+    private AuthResponse toAuthResponse(Usuario u, TiendaInfo ti) {
+        String token = jwtUtil.generateToken(
+                u.getIdUsuario(),
+                u.getEmail(),
+                u.getRol(),
+                ti.idTienda(),
+                u.getNombres(),
+                u.getApellidos()
+        );
+        return new AuthResponse(token, toProfile(u, ti));
     }
 
     private UserProfileDto toProfile(Usuario u, TiendaInfo ti) {

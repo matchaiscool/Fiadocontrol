@@ -25,8 +25,7 @@ public class UsuarioService {
         if (principal.getRol() == Rol.ADMIN_SISTEMA) {
             return usuarioRepository.findAll().stream().map(this::toResponse).toList();
         }
-        return usuarioRepository.findAll().stream()
-                .filter(u -> u.getRol() == Rol.CLIENTE || u.getIdUsuario().equals(principal.getIdUsuario()))
+        return usuarioRepository.findByRolOrIdUsuario(Rol.CLIENTE, principal.getIdUsuario()).stream()
                 .map(this::toResponse)
                 .toList();
     }

@@ -1,5 +1,6 @@
 package com.finanzas.prod.security;
 
+import com.finanzas.prod.exception.BusinessException;
 import com.finanzas.prod.model.Rol;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,6 +24,13 @@ public class UsuarioPrincipal implements UserDetails {
     private final String nombres;
     private final String apellidos;
     private final boolean activo;
+
+    public Integer requireTienda() {
+        if (idTienda == null) {
+            throw new BusinessException("El usuario no está asociado a un comercio.");
+        }
+        return idTienda;
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
