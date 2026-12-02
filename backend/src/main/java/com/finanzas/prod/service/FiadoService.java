@@ -50,7 +50,10 @@ public class FiadoService {
         Integer idTienda = principal.requireTienda();
         Cliente cliente = clienteRepository.findByIdClienteAndTiendaIdTienda(req.idCliente(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
+        return simular(req, cliente, idTienda);
+    }
 
+    public SimulacionResponse simular(FiadoRequest req, Cliente cliente, Integer idTienda) {
         BigDecimal montoPrincipal = calcularMontoPrincipal(req, cliente, idTienda, false).montoTotal();
         LocalDate fechaCompra = fechaCompra(req);
         int plazo = plazo(req);
@@ -121,7 +124,11 @@ public class FiadoService {
 
     @Transactional
     public FiadoResponse registrar(FiadoRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = principal.requireTienda();
+        return registrar(req, principal.requireTienda());
+    }
+
+    @Transactional
+    public FiadoResponse registrar(FiadoRequest req, Integer idTienda) {
         Cliente cliente = clienteRepository.bloquearPorIdYTienda(req.idCliente(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
 
@@ -310,6 +317,7 @@ public class FiadoService {
 
         return new FiadoResponse(
                 f.getIdFiado(),
+                f.getTienda().getNombreComercial(),
                 f.getCliente().getIdCliente(),
                 f.getCliente().getNombreCompleto(),
                 f.getCliente().getDni(),

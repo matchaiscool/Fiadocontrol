@@ -22,14 +22,10 @@ public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
 
     public List<UsuarioResponse> listar(UsuarioPrincipal principal) {
-        return visibles(principal).stream().map(this::toResponse).toList();
-    }
-
-    /** El admin de tienda solo alcanza a los clientes de su tienda y a sí mismo. */
-    private List<Usuario> visibles(UsuarioPrincipal principal) {
-        return principal.getRol() == Rol.ADMIN_SISTEMA
+        List<Usuario> usuarios = principal.getRol() == Rol.ADMIN_SISTEMA
                 ? usuarioRepository.findAll()
                 : usuarioRepository.findVisibles(principal.getIdUsuario(), principal.getIdTienda());
+        return usuarios.stream().map(this::toResponse).toList();
     }
 
     @Transactional
@@ -64,8 +60,8 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResponse cambiarEstado(Integer id, Boolean estadoActivo, UsuarioPrincipal principal) {
-        Usuario u = visibles(principal).stream().filter(x -> x.getIdUsuario().equals(id)).findFirst()
+    public UsuarioResponse cambiarEstado(Integer id, Boolean estadoActivo) {
+        Usuario u = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
         boolean nuevoEstado = estadoActivo != null ? estadoActivo : !Boolean.TRUE.equals(u.getEstadoActivo());
         u.setEstadoActivo(nuevoEstado);

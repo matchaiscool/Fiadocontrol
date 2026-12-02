@@ -61,31 +61,7 @@ public class ClienteService {
         Tienda tienda = tiendaRepository.findById(idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Comercio no encontrado"));
 
-        String email = (req.email() != null && !req.email().isBlank())
-                ? req.email().trim().toLowerCase()
-                : "cliente_" + req.dni().trim() + "_" + idTienda + "@fiadocontrol.com";
-
-        if (usuarioRepository.existsByEmail(email)) {
-            throw new BusinessException("El correo electrónico ya está registrado en el sistema.");
-        }
-
-        String rawPassword = (req.password() != null && !req.password().isBlank()) ? req.password() : req.dni().trim();
-        String username = "cli_" + req.dni().trim() + "_" + idTienda;
-        if (usuarioRepository.existsByUsername(username)) {
-            username = username + "_" + System.currentTimeMillis() % 1000;
-        }
-
-        Usuario usuario = Usuario.builder()
-                .username(username)
-                .email(email)
-                .passwordHash(passwordEncoder.encode(rawPassword))
-                .rol(Rol.CLIENTE)
-                .estadoActivo(true)
-                .nombres(req.nombres().trim())
-                .apellidos(req.apellidos().trim())
-                .telefono(req.telefono().trim())
-                .build();
-        usuario = usuarioRepository.save(usuario);
+        Usuario usuario = req.idUsuario() != null ? usuarioExistente(req.idUsuario(), idTienda) : crearUsuario(req, idTienda);
 
         Cliente cliente = Cliente.builder()
                 .usuario(usuario)
@@ -113,6 +89,46 @@ public class ClienteService {
                 .build();
 
         return toResponse(clienteRepository.save(cliente));
+    }
+
+    public List<UsuarioDisponible> usuariosDisponibles(UsuarioPrincipal principal) {
+        return usuarioRepository.findDisponibles(principal.requireTienda()).stream()
+                .map(u -> new UsuarioDisponible(u.getIdUsuario(), u.getNombres(), u.getApellidos(), u.getEmail()))
+                .toList();
+    }
+
+    private Usuario usuarioExistente(Integer idUsuario, Integer idTienda) {
+        return usuarioRepository.findDisponibles(idTienda).stream()
+                .filter(u -> u.getIdUsuario().equals(idUsuario)).findFirst()
+                .orElseThrow(() -> new BusinessException("El usuario no está disponible o ya es cliente de este comercio."));
+    }
+
+    private Usuario crearUsuario(ClienteRequest req, Integer idTienda) {
+        String email = (req.email() != null && !req.email().isBlank())
+                ? req.email().trim().toLowerCase()
+                : "cliente_" + req.dni().trim() + "_" + idTienda + "@fiadocontrol.com";
+
+        if (usuarioRepository.existsByEmail(email)) {
+            throw new BusinessException("El correo electrónico ya está registrado en el sistema.");
+        }
+
+        String rawPassword = (req.password() != null && !req.password().isBlank()) ? req.password() : req.dni().trim();
+        String username = "cli_" + req.dni().trim() + "_" + idTienda;
+        if (usuarioRepository.existsByUsername(username)) {
+            username = username + "_" + System.currentTimeMillis() % 1000;
+        }
+
+        Usuario usuario = Usuario.builder()
+                .username(username)
+                .email(email)
+                .passwordHash(passwordEncoder.encode(rawPassword))
+                .rol(Rol.CLIENTE)
+                .estadoActivo(true)
+                .nombres(req.nombres().trim())
+                .apellidos(req.apellidos().trim())
+                .telefono(req.telefono().trim())
+                .build();
+        return usuarioRepository.save(usuario);
     }
 
     @Transactional
@@ -177,6 +193,7 @@ public class ClienteService {
                 c.getIdCliente(),
                 c.getUsuario().getIdUsuario(),
                 c.getTienda().getIdTienda(),
+                c.getTienda().getNombreComercial(),
                 c.getNombres(),
                 c.getApellidos(),
                 c.getDni(),

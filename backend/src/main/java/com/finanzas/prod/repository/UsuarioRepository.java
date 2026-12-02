@@ -19,6 +19,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     boolean existsByEmail(String email);
     boolean existsByUsername(String username);
 
-    @Query(value = "SELECT id_tienda FROM clientes WHERE id_usuario = :idUsuario LIMIT 1", nativeQuery = true)
-    Optional<Integer> findClienteTiendaIdByUsuarioId(@Param("idUsuario") Integer idUsuario);
+    /** Usuarios cliente activos que aún no pertenecen a la tienda. */
+    @Query("select u from Usuario u where u.rol = com.finanzas.prod.model.Rol.CLIENTE and u.estadoActivo = true and not exists "
+            + "(select 1 from Cliente c where c.usuario = u and c.tienda.idTienda = :idTienda) order by u.nombres, u.apellidos")
+    List<Usuario> findDisponibles(@Param("idTienda") Integer idTienda);
 }
