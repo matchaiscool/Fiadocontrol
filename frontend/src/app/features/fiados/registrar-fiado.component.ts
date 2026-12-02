@@ -102,6 +102,13 @@ interface CartItem {
             </div>
           </div>
 
+          @if (moneda() === 'USD') {
+            <div class="form-group" style="margin-top: 14px;">
+              <label>Tipo de cambio (S/ por US$ 1)<app-field-help texto="Convierte los precios del catálogo de soles a dólares. El monto directo ya va en dólares." /></label>
+              <input type="number" min="1" step="0.001" formControlName="tipoCambio" (input)="simulacion.set(null)" placeholder="Tipo de cambio de hoy" />
+            </div>
+          }
+
           <div class="card-title" style="margin-top: 20px;">Agregar productos del catálogo</div>
           <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
             <div class="form-group" style="flex:1; min-width:200px;">
@@ -109,7 +116,7 @@ interface CartItem {
               <select [(ngModel)]="selectedProdId" [ngModelOptions]="{standalone: true}">
                 <option [ngValue]="0">Seleccione un producto...</option>
                 @for (p of productos(); track p.idProducto) {
-                  <option [ngValue]="p.idProducto">{{ p.codigo }} - {{ p.nombre }} ({{ simbolo(moneda()) }} {{ p.precioCredito | number:'1.2-2' }})</option>
+                  <option [ngValue]="p.idProducto">{{ p.codigo }} - {{ p.nombre }} (S/ {{ p.precioCredito | number:'1.2-2' }})</option>
                 }
               </select>
             </div>
@@ -137,8 +144,8 @@ interface CartItem {
                     <tr>
                       <td>{{ item.producto.nombre }}</td>
                       <td class="text-right">{{ item.cantidad }}</td>
-                      <td class="text-right">{{ simbolo(moneda()) }} {{ item.producto.precioCredito | number:'1.2-2' }}</td>
-                      <td class="text-right">{{ simbolo(moneda()) }} {{ (item.producto.precioCredito * item.cantidad) | number:'1.2-2' }}</td>
+                      <td class="text-right">{{ simbolo(moneda()) }} {{ convertir(item.producto.precioCredito) | number:'1.2-2' }}</td>
+                      <td class="text-right">{{ simbolo(moneda()) }} {{ convertir(item.producto.precioCredito * item.cantidad) | number:'1.2-2' }}</td>
                       <td class="text-right">
                         <button type="button" class="btn btn-danger-outline btn-sm" (click)="quitarItem(item.producto.idProducto)">Quitar</button>
                       </td>
@@ -286,16 +293,23 @@ export class RegistrarFiadoComponent implements OnInit {
     modalidadPago: ['CUOTAS_FRANCES', Validators.required],
     plazoMeses: [3, [Validators.required, Validators.min(1)]],
     fechaCompra: [hoyLocal(), Validators.required],
-    montoDirecto: [0]
+    montoDirecto: [0],
+    tipoCambio: [null as number | null]
   });
 
   private readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.value });
   readonly moneda = computed(() => this.clientes().find((c) => c.idCliente === this.valores().idCliente)?.moneda);
 
   readonly montoCalculado = computed(() => {
-    const itemsTotal = this.cart().reduce((acc, i) => acc + i.producto.precioCredito * i.cantidad, 0);
+    const itemsTotal = this.cart().reduce((acc, i) => acc + this.convertir(i.producto.precioCredito * i.cantidad), 0);
     return itemsTotal > 0 ? itemsTotal : Number(this.valores().montoDirecto || 0);
   });
+
+  /** Pasa un precio del catálogo (soles) a la moneda del cliente, con 2 decimales. */
+  convertir(soles: number): number {
+    const tc = this.moneda() === 'USD' ? Number(this.valores().tipoCambio) : 1;
+    return tc > 0 ? Math.round((soles / tc + Number.EPSILON) * 100) / 100 : 0;
+  }
 
   ngOnInit(): void {
     this.http.get<ClienteItem[]>(`${this.baseUrl}/clientes`).subscribe({
@@ -337,6 +351,7 @@ export class RegistrarFiadoComponent implements OnInit {
       modalidadPago: v.modalidadPago,
       plazoMeses: v.modalidadPago === 'FIN_MES' ? 1 : Number(v.plazoMeses),
       fechaCompra: v.fechaCompra,
+      tipoCambio: this.moneda() === 'USD' ? v.tipoCambio : null,
       montoDirecto: this.cart().length === 0 ? Number(v.montoDirecto) : null,
       items: this.cart().map((i) => ({ idProducto: i.producto.idProducto, cantidad: i.cantidad }))
     };
