@@ -21,12 +21,20 @@ import { FieldHelpComponent } from '../../shared/field-help/field-help.component
       <a routerLink="/clientes" class="btn btn-outline">Volver al listado</a>
     </div>
 
-    @if (errorMsg()) { <div class="alert alert-error">{{ errorMsg() }}</div> }
-    @if (successMsg()) { <div class="alert alert-success">{{ successMsg() }}</div> }
-
     <div class="card">
       <div class="card-title">Datos del cliente</div>
       <form [formGroup]="form" (ngSubmit)="guardar()">
+        @if (!editingId()) {
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label>Usuario<app-field-help texto="Elija una cuenta que ya existe o registre a la persona manualmente." /></label>
+            <select formControlName="idUsuario" (change)="elegirUsuario()">
+              <option [ngValue]="null">Registrar manualmente (crea un usuario nuevo)</option>
+              @for (u of usuarios(); track u.idUsuario) {
+                <option [ngValue]="u.idUsuario">{{ u.nombres }} {{ u.apellidos }} ({{ u.email }})</option>
+              }
+            </select>
+          </div>
+        }
         <div class="form-grid">
           <div class="form-group">
             <label>Nombres<app-field-help texto="Nombres completos, como figuran en el DNI." /></label>
@@ -49,7 +57,7 @@ import { FieldHelpComponent } from '../../shared/field-help/field-help.component
           </div>
           <div class="form-group">
             <label>Correo electrónico (acceso portal)<app-field-help texto="Correo usado para iniciar sesión." /></label>
-            <input type="email" formControlName="email" placeholder="cliente@correo.com" />
+            <input type="email" formControlName="email" [readonly]="!!form.controls.idUsuario.value" placeholder="cliente@correo.com" />
           </div>
         </div>
 
@@ -146,6 +154,9 @@ import { FieldHelpComponent } from '../../shared/field-help/field-help.component
           </div>
         </div>
 
+        @if (errorMsg()) { <div class="alert alert-error" style="margin-top:14px;">{{ errorMsg() }}</div> }
+        @if (successMsg()) { <div class="alert alert-success" style="margin-top:14px;">{{ successMsg() }}</div> }
+
         <div class="form-actions">
           <a routerLink="/clientes" class="btn btn-outline">Cancelar</a>
           <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -197,12 +208,14 @@ export class ClienteFormComponent implements OnInit {
   private readonly apiUrl = `${resolveApiBaseUrl()}/clientes`;
 
   readonly editingId = signal<number | null>(null);
+  readonly usuarios = signal<{ idUsuario: number; nombres: string; apellidos: string; email: string }[]>([]);
   readonly clientesRecientes = signal<ClienteItem[]>([]);
   readonly saving = signal(false);
   readonly errorMsg = signal('');
   readonly successMsg = signal('');
 
   readonly form = this.fb.nonNullable.group({
+    idUsuario: [null as number | null],
     nombres: ['', Validators.required],
     apellidos: ['', Validators.required],
     dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
@@ -243,7 +256,17 @@ export class ClienteFormComponent implements OnInit {
     this.cargarRecientes();
   }
 
+  elegirUsuario(): void {
+    const u = this.usuarios().find((x) => x.idUsuario === this.form.value.idUsuario);
+    this.form.patchValue({ nombres: u?.nombres ?? '', apellidos: u?.apellidos ?? '', email: u?.email ?? '' });
+  }
+
   cargarRecientes(): void {
+    if (!this.editingId()) {
+      this.http.get<any[]>(`${this.apiUrl}/usuarios-disponibles`).subscribe({
+        next: (data) => this.usuarios.set(data)
+      });
+    }
     this.http.get<ClienteItem[]>(this.apiUrl).subscribe({
       next: (data) => this.clientesRecientes.set(data.slice(0, 5))
     });
