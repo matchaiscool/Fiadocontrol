@@ -5,6 +5,7 @@ import { LoginComponent } from './features/auth/login.component';
 import { TiendasComponent } from './features/admin/tiendas.component';
 import { UsuariosComponent } from './features/admin/usuarios.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { CatalogoComponent } from './features/catalogo/catalogo.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -16,6 +17,7 @@ export const routes: Routes = [
       { path: 'tiendas', component: TiendasComponent, canActivate: [roleGuard(['ADMIN_SISTEMA'])] },
       { path: 'usuarios', component: UsuariosComponent, canActivate: [roleGuard(['ADMIN_SISTEMA', 'ADMIN_TIENDA'])] },
       { path: 'dashboard', component: DashboardComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'catalogo', component: CatalogoComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
