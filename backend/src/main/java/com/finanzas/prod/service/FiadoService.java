@@ -32,7 +32,7 @@ public class FiadoService {
     private final MotorFinancieroService motor;
 
     public List<FiadoResponse> listar(UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         return fiadoRepository.findByTiendaIdTiendaOrderByIdFiadoDesc(idTienda)
                 .stream()
                 .map(this::toResponse)
@@ -40,39 +40,32 @@ public class FiadoService {
     }
 
     public FiadoResponse obtenerPorId(Integer id, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         Fiado fiado = fiadoRepository.findByIdFiadoAndTiendaIdTienda(id, idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Crédito / fiado no encontrado"));
         return toResponse(fiado);
     }
 
     public SimulacionResponse simular(FiadoRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         Cliente cliente = clienteRepository.findByIdClienteAndTiendaIdTienda(req.idCliente(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
 
-        BigDecimal montoPrincipal = calcularMontoPrincipal(req, idTienda, false).montoTotal();
-        LocalDate fechaCompra = req.fechaCompra() != null ? req.fechaCompra() : LocalDate.now();
-        int plazo = "CUOTAS_FRANCES".equalsIgnoreCase(req.modalidadPago())
-                ? (req.plazoMeses() != null ? req.plazoMeses() : 1)
-                : 1;
+        BigDecimal montoPrincipal = calcularMontoPrincipal(req, cliente, idTienda, false).montoTotal();
+        LocalDate fechaCompra = fechaCompra(req);
+        int plazo = plazo(req);
 
-        BigDecimal disponible = cliente.getLimiteCredito().subtract(cliente.getSaldoUtilizado());
+        BigDecimal disponible = cliente.getCreditoDisponible();
         boolean excedeLimite = montoPrincipal.compareTo(disponible) > 0;
 
-        BigDecimal ted = motor.calcularTED(
-                cliente.getTipoTasa(),
-                cliente.getPeriodoTasa(),
-                cliente.getCapitalizacionDias(),
-                cliente.getTasaCompensatoria()
-        );
+        BigDecimal ted = ted(cliente);
         BigDecimal tem = motor.calcularTEM(ted);
 
         if ("FIN_MES".equalsIgnoreCase(req.modalidadPago())) {
             var sim = motor.simularFinMes(montoPrincipal, ted, fechaCompra, cliente.getDiaCorte(), cliente.getDiaPago());
             return new SimulacionResponse(
                     cliente.getIdCliente(),
-                    cliente.getNombres() + " " + cliente.getApellidos(),
+                    cliente.getNombreCompleto(),
                     cliente.getMoneda(),
                     cliente.getLimiteCredito(),
                     cliente.getSaldoUtilizado(),
@@ -103,7 +96,7 @@ public class FiadoService {
                     .toList();
             return new SimulacionResponse(
                     cliente.getIdCliente(),
-                    cliente.getNombres() + " " + cliente.getApellidos(),
+                    cliente.getNombreCompleto(),
                     cliente.getMoneda(),
                     cliente.getLimiteCredito(),
                     cliente.getSaldoUtilizado(),
@@ -128,7 +121,7 @@ public class FiadoService {
 
     @Transactional
     public FiadoResponse registrar(FiadoRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         Cliente cliente = clienteRepository.bloquearPorIdYTienda(req.idCliente(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
 
@@ -136,30 +129,23 @@ public class FiadoService {
             throw new BusinessException("El cliente se encuentra inactivo y no puede registrar nuevas compras al fiado.");
         }
 
-        MontoYDetalles md = calcularMontoPrincipal(req, idTienda, true);
+        MontoYDetalles md = calcularMontoPrincipal(req, cliente, idTienda, true);
         BigDecimal montoPrincipal = md.montoTotal();
 
         // US05: Validación estricta de límite de crédito
         BigDecimal nuevoSaldo = cliente.getSaldoUtilizado().add(montoPrincipal);
         if (nuevoSaldo.compareTo(cliente.getLimiteCredito()) > 0) {
-            BigDecimal disponible = cliente.getLimiteCredito().subtract(cliente.getSaldoUtilizado());
+            BigDecimal disponible = cliente.getCreditoDisponible();
             throw new BusinessException(String.format(
                     "Límite de crédito excedido. Monto solicitado: %s %.2f, Crédito disponible: %s %.2f.",
                     cliente.getMoneda(), montoPrincipal, cliente.getMoneda(), disponible
             ));
         }
 
-        LocalDate fechaCompra = req.fechaCompra() != null ? req.fechaCompra() : LocalDate.now();
-        int plazo = "CUOTAS_FRANCES".equalsIgnoreCase(req.modalidadPago())
-                ? (req.plazoMeses() != null ? req.plazoMeses() : 1)
-                : 1;
+        LocalDate fechaCompra = fechaCompra(req);
+        int plazo = plazo(req);
 
-        BigDecimal ted = motor.calcularTED(
-                cliente.getTipoTasa(),
-                cliente.getPeriodoTasa(),
-                cliente.getCapitalizacionDias(),
-                cliente.getTasaCompensatoria()
-        );
+        BigDecimal ted = ted(cliente);
         BigDecimal tem = motor.calcularTEM(ted);
 
         Fiado fiado = Fiado.builder()
@@ -212,9 +198,26 @@ public class FiadoService {
         }
 
         cliente.setSaldoUtilizado(nuevoSaldo);
-        clienteRepository.save(cliente);
 
         return toResponse(fiadoRepository.save(fiado));
+    }
+
+    private LocalDate fechaCompra(FiadoRequest req) {
+        return req.fechaCompra() != null ? req.fechaCompra() : LocalDate.now();
+    }
+
+    private int plazo(FiadoRequest req) {
+        boolean enCuotas = "CUOTAS_FRANCES".equalsIgnoreCase(req.modalidadPago());
+        return enCuotas && req.plazoMeses() != null ? req.plazoMeses() : 1;
+    }
+
+    private BigDecimal ted(Cliente cliente) {
+        return motor.calcularTED(
+                cliente.getTipoTasa(),
+                cliente.getPeriodoTasa(),
+                cliente.getCapitalizacionDias(),
+                cliente.getTasaCompensatoria()
+        );
     }
 
     /** Un ciclo ya liquidado no puede recibir deuda nueva (pago único todo o nada). */
@@ -233,46 +236,52 @@ public class FiadoService {
         }
     }
 
-    private MontoYDetalles calcularMontoPrincipal(FiadoRequest req, Integer idTienda, boolean validarModalidadProducto) {
-        List<DetalleFiado> detalles = new ArrayList<>();
-        if (req.items() != null && !req.items().isEmpty()) {
-            BigDecimal total = BigDecimal.ZERO;
-            for (ItemCompraRequest item : req.items()) {
-                ProductoServicio prod = productoRepository.findByIdProductoAndTiendaIdTienda(item.idProducto(), idTienda)
-                        .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado: " + item.idProducto()));
-
-                if (validarModalidadProducto) {
-                    if ("FIN_MES".equalsIgnoreCase(req.modalidadPago()) && !Boolean.TRUE.equals(prod.getPermiteFinMes())) {
-                        throw new BusinessException("El producto '" + prod.getNombre() + "' no admite modalidad Fin de Mes.");
-                    }
-                    if ("CUOTAS_FRANCES".equalsIgnoreCase(req.modalidadPago()) && !Boolean.TRUE.equals(prod.getPermiteCuotas())) {
-                        throw new BusinessException("El producto '" + prod.getNombre() + "' no admite modalidad Cuotas.");
-                    }
-                }
-
-                BigDecimal subtotal = prod.getPrecioCredito().multiply(item.cantidad()).setScale(2, RoundingMode.HALF_UP);
-                total = total.add(subtotal);
-                detalles.add(DetalleFiado.builder()
-                        .producto(prod)
-                        .cantidad(item.cantidad())
-                        .precioUnitarioCredito(prod.getPrecioCredito())
-                        .subtotal(subtotal)
-                        .build());
+    private MontoYDetalles calcularMontoPrincipal(FiadoRequest req, Cliente cliente, Integer idTienda, boolean validarModalidadProducto) {
+        if (req.items() == null || req.items().isEmpty()) {
+            if (req.montoDirecto() == null || req.montoDirecto().signum() <= 0) {
+                throw new BusinessException("Debe seleccionar al menos un producto o ingresar un monto válido.");
             }
-            return new MontoYDetalles(total.setScale(2, RoundingMode.HALF_UP), detalles);
+            return new MontoYDetalles(req.montoDirecto().setScale(2, RoundingMode.HALF_UP), List.of());
         }
 
-        if (req.montoDirecto() != null && req.montoDirecto().compareTo(BigDecimal.ZERO) > 0) {
-            return new MontoYDetalles(req.montoDirecto().setScale(2, RoundingMode.HALF_UP), detalles);
+        // El catálogo está en soles: para un cliente en dólares se divide entre el tipo de cambio
+        boolean enDolares = "USD".equals(cliente.getMoneda());
+        if (enDolares && req.tipoCambio() == null) {
+            throw new BusinessException("Ingrese el tipo de cambio para vender productos a un cliente en dólares.");
         }
-        throw new BusinessException("Debe seleccionar al menos un producto o ingresar un monto válido.");
+        BigDecimal tipoCambio = enDolares ? req.tipoCambio() : BigDecimal.ONE;
+
+        List<DetalleFiado> detalles = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        for (ItemCompraRequest item : req.items()) {
+            ProductoServicio prod = productoRepository.findByIdProductoAndTiendaIdTienda(item.idProducto(), idTienda)
+                    .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado: " + item.idProducto()));
+            if (!Boolean.TRUE.equals(prod.getEstadoActivo())) {
+                throw new BusinessException("El producto '" + prod.getNombre() + "' está inactivo.");
+            }
+            if (validarModalidadProducto) {
+                validarModalidad(prod, req.modalidadPago());
+            }
+
+            BigDecimal subtotal = prod.getPrecioCredito().multiply(item.cantidad()).divide(tipoCambio, 2, RoundingMode.HALF_UP);
+            total = total.add(subtotal);
+            detalles.add(DetalleFiado.builder()
+                    .producto(prod)
+                    .cantidad(item.cantidad())
+                    .precioUnitarioCredito(prod.getPrecioCredito().divide(tipoCambio, 2, RoundingMode.HALF_UP))
+                    .subtotal(subtotal)
+                    .build());
+        }
+        return new MontoYDetalles(total, detalles);
     }
 
-    private Integer requireTienda(UsuarioPrincipal principal) {
-        if (principal.getIdTienda() == null) {
-            throw new BusinessException("El usuario no está asociado a un comercio.");
+    private void validarModalidad(ProductoServicio prod, String modalidad) {
+        if ("FIN_MES".equalsIgnoreCase(modalidad) && !Boolean.TRUE.equals(prod.getPermiteFinMes())) {
+            throw new BusinessException("El producto '" + prod.getNombre() + "' no admite modalidad Fin de Mes.");
         }
-        return principal.getIdTienda();
+        if ("CUOTAS_FRANCES".equalsIgnoreCase(modalidad) && !Boolean.TRUE.equals(prod.getPermiteCuotas())) {
+            throw new BusinessException("El producto '" + prod.getNombre() + "' no admite modalidad Cuotas.");
+        }
     }
 
     public FiadoResponse toResponse(Fiado f) {
@@ -302,7 +311,7 @@ public class FiadoService {
         return new FiadoResponse(
                 f.getIdFiado(),
                 f.getCliente().getIdCliente(),
-                f.getCliente().getNombres() + " " + f.getCliente().getApellidos(),
+                f.getCliente().getNombreCompleto(),
                 f.getCliente().getDni(),
                 f.getCliente().getMoneda(),
                 f.getFechaHoraCompra(),

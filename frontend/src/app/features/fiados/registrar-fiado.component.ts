@@ -1,8 +1,10 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { hoyLocal, simbolo } from '../../core/models/cobranza.model';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { ClienteItem } from '../clientes/clientes-list.component';
 import { ProductoItem } from '../catalogo/catalogo.component';
@@ -72,7 +74,7 @@ interface CartItem {
               <option [ngValue]="0">Seleccione un cliente</option>
               @for (c of clientes(); track c.idCliente) {
                 <option [ngValue]="c.idCliente">
-                  {{ c.nombres }} {{ c.apellidos }} (DNI {{ c.dni }} - Disp: {{ c.moneda === 'USD' ? '$' : 'S/' }} {{ c.creditoDisponible | number:'1.2-2' }})
+                  {{ c.nombres }} {{ c.apellidos }} (DNI {{ c.dni }} - Disp: {{ simbolo(c.moneda) }} {{ c.creditoDisponible | number:'1.2-2' }})
                 </option>
               }
             </select>
@@ -99,6 +101,13 @@ interface CartItem {
               <input type="number" step="0.01" formControlName="montoDirecto" placeholder="0.00" />
             </div>
           </div>
+
+          @if (moneda() === 'USD') {
+            <div class="form-group" style="margin-top: 14px;">
+              <label>Tipo de cambio (S/ por US$ 1)<app-field-help texto="Convierte los precios del catálogo de soles a dólares. El monto directo ya va en dólares." /></label>
+              <input type="number" min="1" step="0.001" formControlName="tipoCambio" (input)="simulacion.set(null)" placeholder="Tipo de cambio de hoy" />
+            </div>
+          }
 
           <div class="card-title" style="margin-top: 20px;">Agregar productos del catálogo</div>
           <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
@@ -135,8 +144,8 @@ interface CartItem {
                     <tr>
                       <td>{{ item.producto.nombre }}</td>
                       <td class="text-right">{{ item.cantidad }}</td>
-                      <td class="text-right">S/ {{ item.producto.precioCredito | number:'1.2-2' }}</td>
-                      <td class="text-right">S/ {{ (item.producto.precioCredito * item.cantidad) | number:'1.2-2' }}</td>
+                      <td class="text-right">{{ simbolo(moneda()) }} {{ convertir(item.producto.precioCredito) | number:'1.2-2' }}</td>
+                      <td class="text-right">{{ simbolo(moneda()) }} {{ convertir(item.producto.precioCredito * item.cantidad) | number:'1.2-2' }}</td>
                       <td class="text-right">
                         <button type="button" class="btn btn-danger-outline btn-sm" (click)="quitarItem(item.producto.idProducto)">Quitar</button>
                       </td>
@@ -161,7 +170,7 @@ interface CartItem {
         <div class="summary-list">
           <div class="summary-row">
             <span>Monto principal (P₀):</span>
-            <strong>S/ {{ (simulacion()?.montoPrincipal ?? montoCalculado()) | number:'1.2-2' }}</strong>
+            <strong>{{ simbolo(moneda()) }} {{ (simulacion()?.montoPrincipal ?? montoCalculado()) | number:'1.2-2' }}</strong>
           </div>
           <div class="summary-row">
             <span>Días de gracia / ciclo (d):</span>
@@ -169,7 +178,7 @@ interface CartItem {
           </div>
           <div class="summary-row">
             <span>Capital actualizado (P_cap):</span>
-            <strong>S/ {{ (simulacion()?.montoCapitalizado ?? 0) | number:'1.2-2' }}</strong>
+            <strong>{{ simbolo(moneda()) }} {{ (simulacion()?.montoCapitalizado ?? 0) | number:'1.2-2' }}</strong>
           </div>
           <div class="summary-row">
             <span>TED (7 decimales):</span>
@@ -185,17 +194,17 @@ interface CartItem {
           </div>
           <div class="summary-row">
             <span>Cuota / Exigible ciclo:</span>
-            <strong>S/ {{ (simulacion()?.cuotaConstante ?? 0) | number:'1.2-2' }}</strong>
+            <strong>{{ simbolo(moneda()) }} {{ (simulacion()?.cuotaConstante ?? 0) | number:'1.2-2' }}</strong>
           </div>
           <div class="summary-row">
             <span>Total estimado:</span>
-            <strong>S/ {{ (simulacion()?.totalEstimado ?? 0) | number:'1.2-2' }}</strong>
+            <strong>{{ simbolo(moneda()) }} {{ (simulacion()?.totalEstimado ?? 0) | number:'1.2-2' }}</strong>
           </div>
         </div>
 
         @if (simulacion()?.excedeLimite) {
           <div class="alert alert-error" style="margin-top:14px;">
-            El monto excede la línea disponible (S/ {{ simulacion()?.creditoDisponible | number:'1.2-2' }}).
+            El monto excede la línea disponible ({{ simbolo(moneda()) }} {{ simulacion()?.creditoDisponible | number:'1.2-2' }}).
           </div>
         }
       </div>
@@ -212,7 +221,7 @@ interface CartItem {
               <th class="text-right">Saldo Inicial</th>
               <th class="text-right">Interés</th>
               <th class="text-right">Amortización</th>
-              <th class="text-right">Monto (S/)</th>
+              <th class="text-right">Monto</th>
               <th class="text-right">Saldo Final</th>
               <th>Estado</th>
             </tr>
@@ -222,11 +231,11 @@ interface CartItem {
               <tr>
                 <td>{{ c.numeroCuota }}</td>
                 <td>{{ c.fechaVencimiento }}</td>
-                <td class="text-right">S/ {{ c.saldoInicial | number:'1.2-2' }}</td>
-                <td class="text-right">S/ {{ c.interes | number:'1.2-2' }}</td>
-                <td class="text-right">S/ {{ c.amortizacion | number:'1.2-2' }}</td>
-                <td class="text-right"><strong>S/ {{ c.cuotaFija | number:'1.2-2' }}</strong></td>
-                <td class="text-right">S/ {{ c.saldoFinal | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(moneda()) }} {{ c.saldoInicial | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(moneda()) }} {{ c.interes | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(moneda()) }} {{ c.amortizacion | number:'1.2-2' }}</td>
+                <td class="text-right"><strong>{{ simbolo(moneda()) }} {{ c.cuotaFija | number:'1.2-2' }}</strong></td>
+                <td class="text-right">{{ simbolo(moneda()) }} {{ c.saldoFinal | number:'1.2-2' }}</td>
                 <td><span class="badge badge-info">{{ c.estado }}</span></td>
               </tr>
             } @empty {
@@ -262,6 +271,7 @@ interface CartItem {
   `]
 })
 export class RegistrarFiadoComponent implements OnInit {
+  readonly simbolo = simbolo;
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -282,14 +292,24 @@ export class RegistrarFiadoComponent implements OnInit {
     idCliente: [0, [Validators.required, Validators.min(1)]],
     modalidadPago: ['CUOTAS_FRANCES', Validators.required],
     plazoMeses: [3, [Validators.required, Validators.min(1)]],
-    fechaCompra: [new Date().toISOString().substring(0, 10), Validators.required],
-    montoDirecto: [0]
+    fechaCompra: [hoyLocal(), Validators.required],
+    montoDirecto: [0],
+    tipoCambio: [null as number | null]
   });
 
+  private readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+  readonly moneda = computed(() => this.clientes().find((c) => c.idCliente === this.valores().idCliente)?.moneda);
+
   readonly montoCalculado = computed(() => {
-    const itemsTotal = this.cart().reduce((acc, i) => acc + i.producto.precioCredito * i.cantidad, 0);
-    return itemsTotal > 0 ? itemsTotal : Number(this.form.controls.montoDirecto.value || 0);
+    const itemsTotal = this.cart().reduce((acc, i) => acc + this.convertir(i.producto.precioCredito * i.cantidad), 0);
+    return itemsTotal > 0 ? itemsTotal : Number(this.valores().montoDirecto || 0);
   });
+
+  /** Pasa un precio del catálogo (soles) a la moneda del cliente, con 2 decimales. */
+  convertir(soles: number): number {
+    const tc = this.moneda() === 'USD' ? Number(this.valores().tipoCambio) : 1;
+    return tc > 0 ? Math.round((soles / tc + Number.EPSILON) * 100) / 100 : 0;
+  }
 
   ngOnInit(): void {
     this.http.get<ClienteItem[]>(`${this.baseUrl}/clientes`).subscribe({
@@ -331,6 +351,7 @@ export class RegistrarFiadoComponent implements OnInit {
       modalidadPago: v.modalidadPago,
       plazoMeses: v.modalidadPago === 'FIN_MES' ? 1 : Number(v.plazoMeses),
       fechaCompra: v.fechaCompra,
+      tipoCambio: this.moneda() === 'USD' ? v.tipoCambio : null,
       montoDirecto: this.cart().length === 0 ? Number(v.montoDirecto) : null,
       items: this.cart().map((i) => ({ idProducto: i.producto.idProducto, cantidad: i.cantidad }))
     };

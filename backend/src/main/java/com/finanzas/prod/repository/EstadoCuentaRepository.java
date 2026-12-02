@@ -10,6 +10,7 @@ import java.util.Optional;
 
 public interface EstadoCuentaRepository extends JpaRepository<EstadoCuenta, Integer> {
     List<EstadoCuenta> findByTiendaIdTiendaOrderByFechaCorteDesc(Integer idTienda);
+    List<EstadoCuenta> findByTiendaIdTiendaAndClienteIdClienteOrderByFechaCorteDesc(Integer idTienda, Integer idCliente);
     List<EstadoCuenta> findByClienteIdClienteOrderByFechaCorteDesc(Integer idCliente);
     Optional<EstadoCuenta> findByIdEstadoCuentaAndTiendaIdTienda(Integer id, Integer idTienda);
     Optional<EstadoCuenta> findByIdEstadoCuentaAndClienteIdCliente(Integer id, Integer idCliente);

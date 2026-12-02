@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { simbolo } from '../../core/models/cobranza.model';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 
 interface FiadoItem {
@@ -36,11 +37,11 @@ interface FiadoItem {
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    @if (fiado()) {
+    @if (fiado(); as f) {
       <div class="page-header">
         <div>
           <h1>Cronograma de pagos</h1>
-          <p>Detalle del plan de pagos del crédito #{{ fiado()!.idFiado }}.</p>
+          <p>Detalle del plan de pagos del crédito #{{ f.idFiado }}.</p>
         </div>
         <a routerLink="/fiados/lista" class="btn btn-outline">Volver a créditos</a>
       </div>
@@ -48,19 +49,19 @@ interface FiadoItem {
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Cliente</div>
-          <div class="kpi-value" style="font-size:17px;">{{ fiado()!.clienteNombre }} (DNI {{ fiado()!.clienteDni }})</div>
+          <div class="kpi-value" style="font-size:17px;">{{ f.clienteNombre }} (DNI {{ f.clienteDni }})</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Capital / Capitalizado</div>
-          <div class="kpi-value" style="font-size:20px;">S/ {{ fiado()!.montoCapitalizado | number:'1.2-2' }}</div>
+          <div class="kpi-value" style="font-size:20px;">{{ simbolo(f.moneda) }} {{ f.montoCapitalizado | number:'1.2-2' }}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Tasa pactada</div>
-          <div class="kpi-value" style="font-size:20px;">{{ (fiado()!.tasaCompensatoriaAplicada * 100) | number:'1.2-2' }} %</div>
+          <div class="kpi-value" style="font-size:20px;">{{ (f.tasaCompensatoriaAplicada * 100) | number:'1.2-2' }} %</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Número de cuotas</div>
-          <div class="kpi-value" style="font-size:20px;">{{ fiado()!.plazoMeses }}</div>
+          <div class="kpi-value" style="font-size:20px;">{{ f.plazoMeses }}</div>
         </div>
       </div>
 
@@ -80,14 +81,14 @@ interface FiadoItem {
               </tr>
             </thead>
             <tbody>
-              @for (c of fiado()!.cronograma; track c.numeroCuota) {
+              @for (c of f.cronograma; track c.numeroCuota) {
                 <tr>
                   <td>{{ c.numeroCuota }}</td>
                   <td>{{ c.fechaVencimiento }}</td>
-                  <td class="text-right">S/ {{ c.cuotaFija | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ c.interes | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ c.amortizacion | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ c.saldoFinal | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.cuotaFija | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.interes | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.amortizacion | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.saldoFinal | number:'1.2-2' }}</td>
                   <td>
                     <span class="badge" [class.badge-success]="c.estado === 'PAGADO'" [class.badge-info]="c.estado === 'PENDIENTE'">
                       {{ c.estado }}
@@ -132,8 +133,8 @@ interface FiadoItem {
                   <td>{{ f.fechaHoraCompra | date:'dd/MM/yyyy' }}</td>
                   <td><span class="badge badge-info">{{ f.modalidadPago }}</span></td>
                   <td>{{ f.plazoMeses }}</td>
-                  <td class="text-right">S/ {{ f.montoPrincipal | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ f.montoCapitalizado | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ f.montoPrincipal | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ f.montoCapitalizado | number:'1.2-2' }}</td>
                   <td>
                     <span class="badge" [class.badge-success]="f.estado === 'PAGADO'" [class.badge-warning]="f.estado === 'ACTIVO'">
                       {{ f.estado }}
@@ -158,6 +159,7 @@ interface FiadoItem {
   `
 })
 export class CronogramaPagosComponent implements OnInit {
+  readonly simbolo = simbolo;
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly apiUrl = `${resolveApiBaseUrl()}/fiados`;

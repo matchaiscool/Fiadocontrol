@@ -34,8 +34,9 @@ public class UsuarioController {
 
     @PatchMapping("/{id}/estado")
     public ResponseEntity<UsuarioResponse> cambiarEstado(@PathVariable Integer id,
-                                                         @RequestBody(required = false) UsuarioEstadoRequest request) {
+                                                         @RequestBody(required = false) UsuarioEstadoRequest request,
+                                                         @AuthenticationPrincipal UsuarioPrincipal principal) {
         Boolean estado = request != null ? request.estadoActivo() : null;
-        return ResponseEntity.ok(usuarioService.cambiarEstado(id, estado));
+        return ResponseEntity.ok(usuarioService.cambiarEstado(id, estado, principal));
     }
 }

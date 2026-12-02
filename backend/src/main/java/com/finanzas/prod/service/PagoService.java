@@ -29,13 +29,13 @@ public class PagoService {
 
     @Transactional(readOnly = true)
     public List<PagoResponse> listar(UsuarioPrincipal principal) {
-        return pagoRepository.findByEstadoCuentaTiendaIdTiendaOrderByIdPagoDesc(requireTienda(principal))
+        return pagoRepository.findByEstadoCuentaTiendaIdTiendaOrderByIdPagoDesc(principal.requireTienda())
                 .stream().map(this::toResponse).toList();
     }
 
     @Transactional
     public PagoResponse registrar(PagoRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         Integer idCliente = estadoRepository.buscarIdCliente(req.idEstadoCuenta(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Estado de cuenta no encontrado"));
         // El bloqueo del cliente evita pagos dobles y cambios simultáneos de su saldo
@@ -106,17 +106,10 @@ public class PagoService {
                 .divide(f.getMontoCapitalizado(), 2, RoundingMode.HALF_UP);
     }
 
-    private Integer requireTienda(UsuarioPrincipal principal) {
-        if (principal.getIdTienda() == null) {
-            throw new BusinessException("El usuario no está asociado a un comercio.");
-        }
-        return principal.getIdTienda();
-    }
-
     public PagoResponse toResponse(Pago p) {
         Cliente c = p.getEstadoCuenta().getCliente();
         return new PagoResponse(p.getIdPago(), p.getEstadoCuenta().getIdEstadoCuenta(),
-                c.getNombres() + " " + c.getApellidos(), c.getMoneda(), p.getFechaPago(), p.getDiasMora(),
+                c.getNombreCompleto(), c.getMoneda(), p.getFechaPago(), p.getDiasMora(),
                 p.getMontoMoraPagado(), p.getMontoInteresPagado(), p.getMontoCapitalPagado(),
                 p.getMontoTotalPagado(), p.getMetodoPago());
     }
