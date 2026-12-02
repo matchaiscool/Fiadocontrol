@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { simbolo } from '../../core/models/cobranza.model';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { ClienteItem } from './clientes-list.component';
 import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
@@ -173,7 +174,7 @@ import { FieldHelpComponent } from '../../shared/field-help/field-help.component
                 <td>{{ c.dni }}</td>
                 <td>{{ c.nombres }} {{ c.apellidos }}</td>
                 <td>{{ c.telefono }}</td>
-                <td class="text-right">{{ c.moneda === 'USD' ? '$' : 'S/' }} {{ c.limiteCredito | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(c.moneda) }} {{ c.limiteCredito | number:'1.2-2' }}</td>
                 <td>
                   <span class="badge" [class.badge-success]="c.estadoActivo" [class.badge-danger]="!c.estadoActivo">
                     {{ c.estadoActivo ? 'Activo' : 'Inactivo' }}
@@ -188,6 +189,7 @@ import { FieldHelpComponent } from '../../shared/field-help/field-help.component
   `
 })
 export class ClienteFormComponent implements OnInit {
+  readonly simbolo = simbolo;
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
@@ -252,28 +254,12 @@ export class ClienteFormComponent implements OnInit {
       this.errorMsg.set('Revise los campos obligatorios (DNI 8 dígitos, días entre 1 y 30).');
       return;
     }
-    const v = this.form.getRawValue();
+    const { tasaCompensatoriaPct, tasaMoratoriaPct, ...datos } = this.form.getRawValue();
     const payload = {
-      nombres: v.nombres,
-      apellidos: v.apellidos,
-      dni: v.dni,
-      telefono: v.telefono,
-      email: v.email || null,
-      direccion: v.direccion,
-      moneda: v.moneda,
-      limiteCredito: v.limiteCredito,
-      maxMeses: v.maxMeses,
-      tipoTasa: v.tipoTasa,
-      periodoTasa: v.periodoTasa,
-      capitalizacionDias: v.capitalizacionDias,
-      tasaCompensatoria: Number((v.tasaCompensatoriaPct / 100).toFixed(8)),
-      tasaMoratoria: Number((v.tasaMoratoriaPct / 100).toFixed(8)),
-      tipoTasaMora: v.tipoTasaMora,
-      periodoTasaMora: v.periodoTasaMora,
-      capitalizacionDiasMora: v.capitalizacionDiasMora,
-      diaCorte: v.diaCorte,
-      diaPago: v.diaPago,
-      estadoActivo: v.estadoActivo
+      ...datos,
+      email: datos.email || null,
+      tasaCompensatoria: Number((tasaCompensatoriaPct / 100).toFixed(8)),
+      tasaMoratoria: Number((tasaMoratoriaPct / 100).toFixed(8))
     };
 
     this.saving.set(true);
@@ -287,16 +273,11 @@ export class ClienteFormComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.successMsg.set('Cliente guardado correctamente.');
-        this.cargarRecientes();
         if (id) {
           this.router.navigate(['/clientes']);
         } else {
-          this.form.reset({
-            moneda: 'PEN', limiteCredito: 1000, maxMeses: 12,
-            tipoTasa: 'NOMINAL', periodoTasa: 'ANUAL', capitalizacionDias: 1, tasaCompensatoriaPct: 24,
-            tipoTasaMora: 'NOMINAL', periodoTasaMora: 'ANUAL', capitalizacionDiasMora: 1, tasaMoratoriaPct: 12,
-            diaCorte: 20, diaPago: 26, estadoActivo: true
-          });
+          this.cargarRecientes();
+          this.form.reset();
         }
       },
       error: (err) => {

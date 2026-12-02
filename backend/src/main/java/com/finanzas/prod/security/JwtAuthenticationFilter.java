@@ -1,6 +1,7 @@
 package com.finanzas.prod.security;
 
 import com.finanzas.prod.model.Rol;
+import com.finanzas.prod.repository.UsuarioRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,6 +21,7 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UsuarioRepository usuarioRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -28,8 +30,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
-            if (jwtUtil.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-                Claims claims = jwtUtil.parseToken(token);
+            Claims claims = jwtUtil.parseToken(token).orElse(null);
+            if (claims != null && SecurityContextHolder.getContext().getAuthentication() == null
+                    && usuarioRepository.existsByIdUsuarioAndEstadoActivoTrue(claims.get("idUsuario", Integer.class))) {
                 Integer idUsuario = claims.get("idUsuario", Integer.class);
                 String email = claims.getSubject();
                 Rol rol = Rol.valueOf(claims.get("rol", String.class));

@@ -214,11 +214,7 @@ export class CatalogoComponent implements OnInit {
 
   nuevo(): void {
     this.editingId.set(null);
-    this.form.reset({
-      codigo: '', nombre: '', descripcion: '', marca: '', proveedor: '',
-      unidadMedida: 'Unidad', imagenUrl: '', precioContado: 0, precioCredito: 0,
-      permiteFinMes: true, permiteCuotas: true
-    });
+    this.form.reset();
     this.showForm.update((v) => !v);
   }
 

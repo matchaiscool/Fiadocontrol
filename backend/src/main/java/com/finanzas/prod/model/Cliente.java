@@ -99,4 +99,12 @@ public class Cliente {
     @Column(name = "estado_activo", nullable = false)
     @Builder.Default
     private Boolean estadoActivo = true;
+
+    public String getNombreCompleto() {
+        return nombres + " " + apellidos;
+    }
+
+    public BigDecimal getCreditoDisponible() {
+        return limiteCredito.subtract(saldoUtilizado);
+    }
 }

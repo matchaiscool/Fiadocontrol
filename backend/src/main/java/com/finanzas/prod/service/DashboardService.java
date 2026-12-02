@@ -1,8 +1,6 @@
 package com.finanzas.prod.service;
 
 import com.finanzas.prod.dto.DashboardDtos.*;
-import com.finanzas.prod.exception.BusinessException;
-import com.finanzas.prod.model.Cliente;
 import com.finanzas.prod.repository.*;
 import com.finanzas.prod.security.UsuarioPrincipal;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +21,7 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public DashboardResponse obtener(UsuarioPrincipal principal) {
-        Integer idTienda = principal.getIdTienda();
-        if (idTienda == null) {
-            throw new BusinessException("El usuario no está asociado a un comercio.");
-        }
+        Integer idTienda = principal.requireTienda();
         LocalDate hoy = LocalDate.now();
         // Clientes distintos con alguna deuda vencida, aunque aún no se haya generado su estado de cuenta
         Set<Integer> vencidos = new HashSet<>(fiadoRepository.clientesConFinMesVencido(idTienda, hoy));
@@ -34,10 +29,10 @@ public class DashboardService {
 
         List<MovimientoResponse> movimientos = new ArrayList<>();
         fiadoRepository.findTop5ByTiendaIdTiendaOrderByFechaHoraCompraDescIdFiadoDesc(idTienda).forEach(f ->
-                movimientos.add(new MovimientoResponse(f.getFechaHoraCompra(), "COMPRA", nombre(f.getCliente()),
+                movimientos.add(new MovimientoResponse(f.getFechaHoraCompra(), "COMPRA", f.getCliente().getNombreCompleto(),
                         f.getCliente().getMoneda(), f.getMontoPrincipal())));
         pagoRepository.findTop5ByEstadoCuentaTiendaIdTiendaOrderByFechaPagoDescIdPagoDesc(idTienda).forEach(p ->
-                movimientos.add(new MovimientoResponse(p.getFechaPago(), "PAGO", nombre(p.getEstadoCuenta().getCliente()),
+                movimientos.add(new MovimientoResponse(p.getFechaPago(), "PAGO", p.getEstadoCuenta().getCliente().getNombreCompleto(),
                         p.getEstadoCuenta().getCliente().getMoneda(), p.getMontoTotalPagado())));
         movimientos.sort(Comparator.comparing(MovimientoResponse::fecha).reversed());
 
@@ -46,9 +41,5 @@ public class DashboardService {
                 fiadoRepository.countByTiendaIdTiendaAndEstado(idTienda, "ACTIVO"),
                 vencidos.size(),
                 movimientos.stream().limit(5).toList());
-    }
-
-    private String nombre(Cliente c) {
-        return c.getNombres() + " " + c.getApellidos();
     }
 }

@@ -18,8 +18,6 @@ public class MotorFinancieroService {
     private static final MathContext MC = MathContext.DECIMAL128;
 
     public record CicloResult(
-            boolean preCorte,
-            LocalDate fechaCorteCiclo,
             LocalDate fechaPagoCiclo,
             int diasComerciales
     ) {}
@@ -35,11 +33,8 @@ public class MotorFinancieroService {
     ) {}
 
     public record SimulacionCuotasResult(
-            BigDecimal ted,
-            BigDecimal tem,
             int diasGraciaTotal,
             LocalDate fechaPagoCiclo,
-            BigDecimal montoPrincipal,
             BigDecimal montoCapitalizado,
             BigDecimal cuotaConstante,
             BigDecimal totalIntereses,
@@ -48,10 +43,8 @@ public class MotorFinancieroService {
     ) {}
 
     public record SimulacionFinMesResult(
-            BigDecimal ted,
             int diasTranscurridos,
             LocalDate fechaPagoCiclo,
-            BigDecimal montoPrincipal,
             BigDecimal interesCompensatorio,
             BigDecimal totalExigible
     ) {}
@@ -118,7 +111,7 @@ public class MotorFinancieroService {
 
         LocalDate fechaPagoCiclo = fechaEnMes(ymPago.getYear(), ymPago.getMonthValue(), diaPago);
         int dias = calcularDias30_360(fechaCompra, fechaPagoCiclo);
-        return new CicloResult(preCorte, fechaCorteActual, fechaPagoCiclo, dias);
+        return new CicloResult(fechaPagoCiclo, dias);
     }
 
     /**
@@ -128,8 +121,7 @@ public class MotorFinancieroService {
         CicloResult ciclo = evaluarCiclo(fechaCompra, diaCorte, diaPago);
         BigDecimal interes = calcularInteresCompuesto(p0, ted, ciclo.diasComerciales());
         BigDecimal total = p0.add(interes).setScale(SCALE_MONEDA, RoundingMode.HALF_UP);
-        return new SimulacionFinMesResult(ted, ciclo.diasComerciales(), ciclo.fechaPagoCiclo(),
-                p0.setScale(SCALE_MONEDA, RoundingMode.HALF_UP), interes, total);
+        return new SimulacionFinMesResult(ciclo.diasComerciales(), ciclo.fechaPagoCiclo(), interes, total);
     }
 
     /**
@@ -196,8 +188,7 @@ public class MotorFinancieroService {
         }
 
         return new SimulacionCuotasResult(
-                ted, tem, dg, ciclo.fechaPagoCiclo(),
-                p0.setScale(SCALE_MONEDA, RoundingMode.HALF_UP),
+                dg, ciclo.fechaPagoCiclo(),
                 pCap, cuotaConstante,
                 totalIntereses.setScale(SCALE_MONEDA, RoundingMode.HALF_UP),
                 totalAPagar.setScale(SCALE_MONEDA, RoundingMode.HALF_UP),

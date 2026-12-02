@@ -22,13 +22,14 @@ public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
 
     public List<UsuarioResponse> listar(UsuarioPrincipal principal) {
-        if (principal.getRol() == Rol.ADMIN_SISTEMA) {
-            return usuarioRepository.findAll().stream().map(this::toResponse).toList();
-        }
-        return usuarioRepository.findAll().stream()
-                .filter(u -> u.getRol() == Rol.CLIENTE || u.getIdUsuario().equals(principal.getIdUsuario()))
-                .map(this::toResponse)
-                .toList();
+        return visibles(principal).stream().map(this::toResponse).toList();
+    }
+
+    /** El admin de tienda solo alcanza a los clientes de su tienda y a sí mismo. */
+    private List<Usuario> visibles(UsuarioPrincipal principal) {
+        return principal.getRol() == Rol.ADMIN_SISTEMA
+                ? usuarioRepository.findAll()
+                : usuarioRepository.findVisibles(principal.getIdUsuario(), principal.getIdTienda());
     }
 
     @Transactional
@@ -63,8 +64,8 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResponse cambiarEstado(Integer id, Boolean estadoActivo) {
-        Usuario u = usuarioRepository.findById(id)
+    public UsuarioResponse cambiarEstado(Integer id, Boolean estadoActivo, UsuarioPrincipal principal) {
+        Usuario u = visibles(principal).stream().filter(x -> x.getIdUsuario().equals(id)).findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
         boolean nuevoEstado = estadoActivo != null ? estadoActivo : !Boolean.TRUE.equals(u.getEstadoActivo());
         u.setEstadoActivo(nuevoEstado);
