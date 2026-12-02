@@ -1,5 +1,7 @@
 package com.finanzas.prod.model;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,9 +29,11 @@ public class Tienda {
     @Column(name = "giro_negocio", nullable = false, length = 60)
     private String giroNegocio;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "ruc_comerciante", nullable = false, unique = true, columnDefinition = "CHAR(11)")
     private String rucComerciante;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "dni_comerciante", nullable = false, columnDefinition = "CHAR(8)")
     private String dniComerciante;
 

@@ -1,5 +1,7 @@
 package com.finanzas.prod.model;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,6 +36,7 @@ public class Cliente {
     @Column(nullable = false, length = 80)
     private String apellidos;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(nullable = false, columnDefinition = "CHAR(8)")
     private String dni;
 
@@ -43,6 +46,7 @@ public class Cliente {
     @Column(nullable = false, length = 15)
     private String telefono;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(nullable = false, columnDefinition = "CHAR(3)")
     @Builder.Default
     private String moneda = "PEN";
