@@ -14,6 +14,7 @@ export interface LineaEstado {
 
 export interface EstadoCuentaItem {
   idEstadoCuenta: number;
+  nombreTienda: string;
   idCliente: number;
   clienteNombre: string;
   clienteDni: string;

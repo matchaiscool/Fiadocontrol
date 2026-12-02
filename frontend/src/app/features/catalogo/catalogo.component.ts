@@ -7,6 +7,8 @@ import { FieldHelpComponent } from '../../shared/field-help/field-help.component
 
 export interface ProductoItem {
   idProducto: number;
+  idTienda: number;
+  nombreTienda: string;
   codigo: string;
   nombre: string;
   descripcion: string;

@@ -12,10 +12,11 @@ import { ClienteItem } from '../clientes/clientes-list.component';
   imports: [CommonModule, RouterLink],
   template: `
     <div class="page-header">
-      <div><h1>Mi cuenta</h1><p>Su línea de crédito y condiciones pactadas.</p></div>
+      <div><h1>Mi cuenta</h1><p>Su línea de crédito en cada tienda.</p></div>
     </div>
     @if (errorMsg()) { <div class="alert alert-error">{{ errorMsg() }}</div> }
-    @if (cuenta(); as c) {
+    @for (c of cuentas(); track c.idCliente) {
+      <h2 style="font-size:17px; margin:0 0 12px;">{{ c.nombreTienda }}</h2>
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Línea de crédito</div><div class="kpi-value">{{ simbolo(c.moneda) }} {{ c.limiteCredito | number:'1.2-2' }}</div></div>
         <div class="kpi-card"><div class="kpi-label">Utilizado</div><div class="kpi-value">{{ simbolo(c.moneda) }} {{ c.saldoUtilizado | number:'1.2-2' }}</div></div>
@@ -35,20 +36,24 @@ import { ClienteItem } from '../clientes/clientes-list.component';
           </table>
         </div>
       </div>
-      <a routerLink="/mis-compras" class="btn btn-outline">Ver mis compras</a>&nbsp;
-      <a routerLink="/mis-estados" class="btn btn-primary">Ver mis estados de cuenta</a>
+    } @empty {
+      @if (cargado()) { <div class="card empty-state">Aún no es cliente de ninguna tienda. Al hacer su primera compra quedará afiliado.</div> }
     }
+    <a routerLink="/comprar" class="btn btn-primary">Comprar</a>&nbsp;
+    <a routerLink="/mis-compras" class="btn btn-outline">Ver mis compras</a>&nbsp;
+    <a routerLink="/mis-estados" class="btn btn-outline">Ver mis estados de cuenta</a>
   `
 })
 export class MiCuentaResumenComponent implements OnInit {
   private readonly http = inject(HttpClient);
   readonly simbolo = simbolo;
-  readonly cuenta = signal<ClienteItem | null>(null);
+  readonly cuentas = signal<ClienteItem[]>([]);
+  readonly cargado = signal(false);
   readonly errorMsg = signal('');
 
   ngOnInit(): void {
-    this.http.get<ClienteItem>(`${resolveApiBaseUrl()}/mi-cuenta`).subscribe({
-      next: (d) => this.cuenta.set(d),
+    this.http.get<ClienteItem[]>(`${resolveApiBaseUrl()}/mi-cuenta`).subscribe({
+      next: (d) => { this.cuentas.set(d); this.cargado.set(true); },
       error: (e) => this.errorMsg.set(e?.error?.message || 'No se pudo cargar su cuenta.')
     });
   }

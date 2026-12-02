@@ -6,6 +6,7 @@ import { simbolo } from '../../core/models/cobranza.model';
 
 interface Compra {
   idFiado: number;
+  nombreTienda: string;
   moneda: string;
   fechaHoraCompra: string;
   modalidadPago: string;
@@ -33,12 +34,13 @@ interface Compra {
       <div class="table-wrapper">
         <table class="data-table">
           <thead>
-            <tr><th>Fecha</th><th>Detalle</th><th>Modalidad</th><th class="text-right">Importe</th><th>Estado</th><th></th></tr>
+            <tr><th>Fecha</th><th>Tienda</th><th>Detalle</th><th>Modalidad</th><th class="text-right">Importe</th><th>Estado</th><th></th></tr>
           </thead>
           <tbody>
             @for (c of compras(); track c.idFiado) {
               <tr>
                 <td>{{ c.fechaHoraCompra | date:'dd/MM/yyyy' }}</td>
+                <td>{{ c.nombreTienda }}</td>
                 <td>
                   @for (d of c.detalles; track $index) { <div>{{ d.nombreProducto }} x{{ d.cantidad }}</div> }
                   @empty { Compra al fiado }
@@ -53,7 +55,7 @@ interface Compra {
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="empty-state">No tiene compras registradas.</td></tr>
+              <tr><td colspan="7" class="empty-state">No tiene compras registradas.</td></tr>
             }
           </tbody>
         </table>
