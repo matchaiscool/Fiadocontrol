@@ -8,6 +8,7 @@ import com.finanzas.prod.model.Rol;
 import com.finanzas.prod.model.Tienda;
 import com.finanzas.prod.model.Usuario;
 import com.finanzas.prod.repository.ClienteRepository;
+import com.finanzas.prod.repository.FiadoRepository;
 import com.finanzas.prod.repository.TiendaRepository;
 import com.finanzas.prod.repository.UsuarioRepository;
 import com.finanzas.prod.security.UsuarioPrincipal;
@@ -24,6 +25,7 @@ import java.util.List;
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
+    private final FiadoRepository fiadoRepository;
     private final TiendaRepository tiendaRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -43,7 +45,8 @@ public class ClienteService {
     }
 
     public ClienteResponse obtenerPorId(Integer id, UsuarioPrincipal principal) {
-        return toResponse(buscar(id, principal.requireTienda()));
+        return toResponse(clienteRepository.findByIdClienteAndTiendaIdTienda(id, principal.requireTienda())
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado")));
     }
 
     @Transactional
@@ -117,11 +120,15 @@ public class ClienteService {
         Integer idTienda = principal.requireTienda();
         validarFechasCiclo(req.diaCorte(), req.diaPago());
 
-        Cliente c = buscar(id, idTienda);
+        Cliente c = bloquear(id, idTienda);
 
         if (!c.getDni().equals(req.dni().trim())
                 && clienteRepository.existsByTiendaIdTiendaAndDni(idTienda, req.dni().trim())) {
             throw new BusinessException("Ya existe otro cliente con el DNI " + req.dni());
+        }
+
+        if (req.moneda() != null && !req.moneda().equals(c.getMoneda()) && fiadoRepository.existsByClienteIdCliente(id)) {
+            throw new BusinessException("No se puede cambiar la moneda de un cliente con compras registradas.");
         }
 
         c.setNombres(req.nombres().trim());
@@ -149,13 +156,13 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse cambiarEstado(Integer id, UsuarioPrincipal principal) {
-        Cliente c = buscar(id, principal.requireTienda());
+        Cliente c = bloquear(id, principal.requireTienda());
         c.setEstadoActivo(!Boolean.TRUE.equals(c.getEstadoActivo()));
         return toResponse(clienteRepository.save(c));
     }
 
-    private Cliente buscar(Integer id, Integer idTienda) {
-        return clienteRepository.findByIdClienteAndTiendaIdTienda(id, idTienda)
+    private Cliente bloquear(Integer id, Integer idTienda) {
+        return clienteRepository.bloquearPorIdYTienda(id, idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
     }
 

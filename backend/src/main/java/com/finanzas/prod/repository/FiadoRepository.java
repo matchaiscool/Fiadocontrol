@@ -23,5 +23,6 @@ public interface FiadoRepository extends JpaRepository<Fiado, Integer> {
             + "and f.modalidadPago = 'FIN_MES' and f.estado <> 'PAGADO' and f.fechaPagoCiclo < :hoy")
     List<Integer> clientesConFinMesVencido(@Param("idTienda") Integer idTienda, @Param("hoy") LocalDate hoy);
 
+    boolean existsByClienteIdCliente(Integer idCliente);
     long countByTiendaIdTiendaAndEstado(Integer idTienda, String estado);
 }

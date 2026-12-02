@@ -5,6 +5,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,7 +24,8 @@ public class FiadoDtos {
             Integer idCliente,
 
             @NotBlank(message = "La modalidad es obligatoria")
-            String modalidadPago, // FIN_MES | CUOTAS_FRANCES
+            @Pattern(regexp = "(?i)FIN_MES|CUOTAS_FRANCES", message = "La modalidad no es válida")
+            String modalidadPago,
 
             @Min(1)
             Integer plazoMeses,

@@ -249,6 +249,9 @@ public class FiadoService {
         for (ItemCompraRequest item : req.items()) {
             ProductoServicio prod = productoRepository.findByIdProductoAndTiendaIdTienda(item.idProducto(), idTienda)
                     .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado: " + item.idProducto()));
+            if (!Boolean.TRUE.equals(prod.getEstadoActivo())) {
+                throw new BusinessException("El producto '" + prod.getNombre() + "' está inactivo.");
+            }
             if (validarModalidadProducto) {
                 validarModalidad(prod, req.modalidadPago());
             }
