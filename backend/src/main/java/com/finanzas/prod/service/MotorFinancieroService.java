@@ -205,7 +205,7 @@ public class MotorFinancieroService {
         );
     }
 
-    private LocalDate fechaEnMes(int year, int month, int dia) {
+    public LocalDate fechaEnMes(int year, int month, int dia) {
         YearMonth ym = YearMonth.of(year, month);
         return ym.atDay(Math.min(dia, ym.lengthOfMonth()));
     }

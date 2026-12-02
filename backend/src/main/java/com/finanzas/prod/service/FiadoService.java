@@ -5,6 +5,7 @@ import com.finanzas.prod.exception.BusinessException;
 import com.finanzas.prod.exception.ResourceNotFoundException;
 import com.finanzas.prod.model.*;
 import com.finanzas.prod.repository.ClienteRepository;
+import com.finanzas.prod.repository.EstadoCuentaRepository;
 import com.finanzas.prod.repository.FiadoRepository;
 import com.finanzas.prod.repository.ProductoServicioRepository;
 import com.finanzas.prod.security.UsuarioPrincipal;
@@ -27,6 +28,7 @@ public class FiadoService {
     private final FiadoRepository fiadoRepository;
     private final ClienteRepository clienteRepository;
     private final ProductoServicioRepository productoRepository;
+    private final EstadoCuentaRepository estadoCuentaRepository;
     private final MotorFinancieroService motor;
 
     public List<FiadoResponse> listar(UsuarioPrincipal principal) {
@@ -127,7 +129,7 @@ public class FiadoService {
     @Transactional
     public FiadoResponse registrar(FiadoRequest req, UsuarioPrincipal principal) {
         Integer idTienda = requireTienda(principal);
-        Cliente cliente = clienteRepository.findByIdClienteAndTiendaIdTienda(req.idCliente(), idTienda)
+        Cliente cliente = clienteRepository.bloquearPorIdYTienda(req.idCliente(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
 
         if (!Boolean.TRUE.equals(cliente.getEstadoActivo())) {
@@ -168,6 +170,7 @@ public class FiadoService {
                 .plazoMeses(plazo)
                 .montoPrincipal(montoPrincipal)
                 .tasaCompensatoriaAplicada(cliente.getTasaCompensatoria())
+                .tedAplicada(ted)
                 .estado("ACTIVO")
                 .build();
 
@@ -201,6 +204,8 @@ public class FiadoService {
             }
         }
 
+        validarCiclosAbiertos(fiado);
+
         for (DetalleFiado det : md.detalles()) {
             det.setFiado(fiado);
             fiado.getDetalles().add(det);
@@ -210,6 +215,22 @@ public class FiadoService {
         clienteRepository.save(cliente);
 
         return toResponse(fiadoRepository.save(fiado));
+    }
+
+    /** Un ciclo ya liquidado no puede recibir deuda nueva (pago único todo o nada). */
+    private void validarCiclosAbiertos(Fiado fiado) {
+        List<LocalDate> vencimientos = "FIN_MES".equals(fiado.getModalidadPago())
+                ? List.of(fiado.getFechaPagoCiclo())
+                : fiado.getCronograma().stream().map(CronogramaPago::getFechaVencimiento).toList();
+        for (LocalDate f : vencimientos) {
+            estadoCuentaRepository.findByClienteIdClienteAndPeriodoMesAndPeriodoAnio(
+                    fiado.getCliente().getIdCliente(), f.getMonthValue(), f.getYear())
+                    .filter(e -> "PAGADO".equals(e.getEstado()))
+                    .ifPresent(e -> {
+                        throw new BusinessException("El ciclo " + e.getPeriodoMes() + "/" + e.getPeriodoAnio()
+                                + " del cliente ya está pagado y no admite nuevas compras.");
+                    });
+        }
     }
 
     private MontoYDetalles calcularMontoPrincipal(FiadoRequest req, Integer idTienda, boolean validarModalidadProducto) {

@@ -141,6 +141,8 @@ CREATE TABLE IF NOT EXISTS pagos (
     metodo_pago VARCHAR(30) NOT NULL
 );
 
+ALTER TABLE fiados ADD COLUMN IF NOT EXISTS ted_aplicada NUMERIC(10, 7);
+
 CREATE INDEX IF NOT EXISTS idx_productos_tienda ON productos_servicios(id_tienda);
 CREATE INDEX IF NOT EXISTS idx_clientes_tienda ON clientes(id_tienda);
 CREATE INDEX IF NOT EXISTS idx_fiados_cliente ON fiados(id_cliente);
@@ -148,3 +150,5 @@ CREATE INDEX IF NOT EXISTS idx_fiados_estado_cuenta ON fiados(id_estado_cuenta);
 CREATE INDEX IF NOT EXISTS idx_cronograma_fiado ON cronograma_pagos(id_fiado);
 CREATE INDEX IF NOT EXISTS idx_cronograma_estado_cuenta ON cronograma_pagos(id_estado_cuenta);
 CREATE INDEX IF NOT EXISTS idx_estados_cuenta_cliente ON estados_cuenta(id_cliente);
+
+CREATE INDEX IF NOT EXISTS idx_pagos_estado_cuenta ON pagos(id_estado_cuenta);
