@@ -179,23 +179,15 @@ export class UsuariosComponent implements OnInit {
       this.errorMsg.set('Complete todos los campos obligatorios.');
       return;
     }
-    const val = this.form.getRawValue();
-    if (val.password !== val.confirmPassword) {
+    const { confirmPassword, ...payload } = this.form.getRawValue();
+    if (payload.password !== confirmPassword) {
       this.errorMsg.set('Las contraseñas no coinciden.');
       return;
     }
     this.saving.set(true);
     this.errorMsg.set('');
     this.successMsg.set('');
-    this.http.post<UsuarioItem>(this.apiUrl, {
-      nombres: val.nombres,
-      apellidos: val.apellidos,
-      email: val.email,
-      password: val.password,
-      rol: val.rol,
-      telefono: val.telefono,
-      estadoActivo: val.estadoActivo
-    }).subscribe({
+    this.http.post<UsuarioItem>(this.apiUrl, payload).subscribe({
       next: () => {
         this.saving.set(false);
         this.successMsg.set('Usuario guardado correctamente.');
@@ -216,15 +208,6 @@ export class UsuariosComponent implements OnInit {
   }
 
   limpiar(): void {
-    this.form.reset({
-      nombres: '',
-      apellidos: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      rol: '',
-      telefono: '',
-      estadoActivo: true
-    });
+    this.form.reset();
   }
 }

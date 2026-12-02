@@ -36,11 +36,11 @@ interface FiadoItem {
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    @if (fiado()) {
+    @if (fiado(); as f) {
       <div class="page-header">
         <div>
           <h1>Cronograma de pagos</h1>
-          <p>Detalle del plan de pagos del crédito #{{ fiado()!.idFiado }}.</p>
+          <p>Detalle del plan de pagos del crédito #{{ f.idFiado }}.</p>
         </div>
         <a routerLink="/fiados/lista" class="btn btn-outline">Volver a créditos</a>
       </div>
@@ -48,19 +48,19 @@ interface FiadoItem {
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Cliente</div>
-          <div class="kpi-value" style="font-size:17px;">{{ fiado()!.clienteNombre }} (DNI {{ fiado()!.clienteDni }})</div>
+          <div class="kpi-value" style="font-size:17px;">{{ f.clienteNombre }} (DNI {{ f.clienteDni }})</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Capital / Capitalizado</div>
-          <div class="kpi-value" style="font-size:20px;">S/ {{ fiado()!.montoCapitalizado | number:'1.2-2' }}</div>
+          <div class="kpi-value" style="font-size:20px;">S/ {{ f.montoCapitalizado | number:'1.2-2' }}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Tasa pactada</div>
-          <div class="kpi-value" style="font-size:20px;">{{ (fiado()!.tasaCompensatoriaAplicada * 100) | number:'1.2-2' }} %</div>
+          <div class="kpi-value" style="font-size:20px;">{{ (f.tasaCompensatoriaAplicada * 100) | number:'1.2-2' }} %</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Número de cuotas</div>
-          <div class="kpi-value" style="font-size:20px;">{{ fiado()!.plazoMeses }}</div>
+          <div class="kpi-value" style="font-size:20px;">{{ f.plazoMeses }}</div>
         </div>
       </div>
 
@@ -80,7 +80,7 @@ interface FiadoItem {
               </tr>
             </thead>
             <tbody>
-              @for (c of fiado()!.cronograma; track c.numeroCuota) {
+              @for (c of f.cronograma; track c.numeroCuota) {
                 <tr>
                   <td>{{ c.numeroCuota }}</td>
                   <td>{{ c.fechaVencimiento }}</td>
