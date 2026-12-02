@@ -204,6 +204,7 @@ export class MainLayoutComponent {
     { label: 'Pagos', route: '/pagos', icon: '💳', roles: ['ADMIN_TIENDA'] },
     { label: 'Usuarios', route: '/usuarios', icon: '👤', roles: ['ADMIN_SISTEMA', 'ADMIN_TIENDA'] },
     { label: 'Mi Cuenta', route: '/mi-cuenta', icon: '🏠', roles: ['CLIENTE'] },
+    { label: 'Comprar', route: '/comprar', icon: '🛒', roles: ['CLIENTE'] },
     { label: 'Mis Compras', route: '/mis-compras', icon: '🛍️', roles: ['CLIENTE'] },
     { label: 'Mis Estados', route: '/mis-estados', icon: '🧾', roles: ['CLIENTE'] }
   ];
