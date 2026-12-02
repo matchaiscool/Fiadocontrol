@@ -6,7 +6,11 @@ import java.math.BigDecimal;
 
 public class ClienteDtos {
 
+    public record UsuarioDisponible(Integer idUsuario, String nombres, String apellidos, String email) {}
+
     public record ClienteRequest(
+            Integer idUsuario, // usuario existente; si es null se crea uno nuevo
+
             @NotBlank(message = "Los nombres son obligatorios")
             String nombres,
 
@@ -80,6 +84,7 @@ public class ClienteDtos {
             Integer idCliente,
             Integer idUsuario,
             Integer idTienda,
+            String nombreTienda,
             String nombres,
             String apellidos,
             String dni,

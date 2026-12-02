@@ -32,11 +32,12 @@ public class UsuarioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.crear(request, principal));
     }
 
+    /** La cuenta sirve en varias tiendas: una tienda solo da de baja a su cliente en /api/clientes. */
+    @PreAuthorize("hasRole('ADMIN_SISTEMA')")
     @PatchMapping("/{id}/estado")
     public ResponseEntity<UsuarioResponse> cambiarEstado(@PathVariable Integer id,
-                                                         @RequestBody(required = false) UsuarioEstadoRequest request,
-                                                         @AuthenticationPrincipal UsuarioPrincipal principal) {
+                                                         @RequestBody(required = false) UsuarioEstadoRequest request) {
         Boolean estado = request != null ? request.estadoActivo() : null;
-        return ResponseEntity.ok(usuarioService.cambiarEstado(id, estado, principal));
+        return ResponseEntity.ok(usuarioService.cambiarEstado(id, estado));
     }
 }

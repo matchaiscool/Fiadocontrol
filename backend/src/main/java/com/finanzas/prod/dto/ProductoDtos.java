@@ -40,6 +40,7 @@ public class ProductoDtos {
     public record ProductoResponse(
             Integer idProducto,
             Integer idTienda,
+            String nombreTienda,
             String codigo,
             String nombre,
             String descripcion,

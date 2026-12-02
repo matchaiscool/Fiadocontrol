@@ -13,7 +13,8 @@ import java.util.Optional;
 public interface ClienteRepository extends JpaRepository<Cliente, Integer> {
     List<Cliente> findByTiendaIdTiendaOrderByIdClienteDesc(Integer idTienda);
     Optional<Cliente> findByIdClienteAndTiendaIdTienda(Integer idCliente, Integer idTienda);
-    Optional<Cliente> findByUsuarioIdUsuario(Integer idUsuario);
+    List<Cliente> findByUsuarioIdUsuarioOrderByIdClienteAsc(Integer idUsuario);
+    Optional<Cliente> findByUsuarioIdUsuarioAndTiendaIdTienda(Integer idUsuario, Integer idTienda);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Cliente c where c.idCliente = :id and c.tienda.idTienda = :idTienda")
     Optional<Cliente> bloquearPorIdYTienda(@Param("id") Integer id, @Param("idTienda") Integer idTienda);

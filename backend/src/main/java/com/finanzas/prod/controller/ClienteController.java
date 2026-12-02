@@ -28,6 +28,11 @@ public class ClienteController {
         return ResponseEntity.ok(clienteService.listar(principal, q));
     }
 
+    @GetMapping("/usuarios-disponibles")
+    public List<UsuarioDisponible> usuariosDisponibles(@AuthenticationPrincipal UsuarioPrincipal principal) {
+        return clienteService.usuariosDisponibles(principal);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ClienteResponse> obtener(
             @PathVariable Integer id,

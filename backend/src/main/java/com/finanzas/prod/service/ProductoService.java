@@ -35,6 +35,13 @@ public class ProductoService {
         return lista.stream().map(this::toResponse).toList();
     }
 
+    /** Productos activos de todas las tiendas activas. */
+    @Transactional(readOnly = true)
+    public List<ProductoResponse> catalogoGeneral() {
+        return productoRepository.findByEstadoActivoTrueAndTiendaEstadoActivoTrueOrderByNombreAsc()
+                .stream().map(this::toResponse).toList();
+    }
+
     @Transactional
     public ProductoResponse crear(ProductoRequest req, UsuarioPrincipal principal) {
         Integer idTienda = principal.requireTienda();
@@ -115,6 +122,7 @@ public class ProductoService {
         return new ProductoResponse(
                 p.getIdProducto(),
                 p.getTienda().getIdTienda(),
+                p.getTienda().getNombreComercial(),
                 p.getCodigo(),
                 p.getNombre(),
                 p.getDescripcion(),

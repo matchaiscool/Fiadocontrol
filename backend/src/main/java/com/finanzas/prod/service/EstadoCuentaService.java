@@ -169,7 +169,7 @@ public class EstadoCuentaService {
     public EstadoCuentaResponse toResponse(EstadoCuenta e, List<LineaResponse> lineas) {
         Cliente c = e.getCliente();
         boolean vencido = "EMITIDO".equals(e.getEstado()) && LocalDate.now().isAfter(e.getFechaPagoPactada());
-        return new EstadoCuentaResponse(e.getIdEstadoCuenta(), c.getIdCliente(), c.getNombreCompleto(),
+        return new EstadoCuentaResponse(e.getIdEstadoCuenta(), c.getTienda().getNombreComercial(), c.getIdCliente(), c.getNombreCompleto(),
                 c.getDni(), c.getMoneda(), e.getPeriodoMes(), e.getPeriodoAnio(), e.getFechaCorte(), e.getFechaPagoPactada(),
                 e.getTotalCapital(), e.getTotalInteresCompensatorio(), e.getTotalInteresMoratorio(),
                 e.getMontoTotalExigible(), vencido ? "VENCIDO" : e.getEstado(), lineas);
