@@ -1,3 +1,23 @@
 import { Routes } from '@angular/router';
+import { authGuard, roleGuard } from './core/guards/auth.guard';
+import { MainLayoutComponent } from './shared/layout/main-layout.component';
+import { LoginComponent } from './features/auth/login.component';
+import { TiendasComponent } from './features/admin/tiendas.component';
+import { UsuariosComponent } from './features/admin/usuarios.component';
+import { DashboardComponent } from './features/dashboard/dashboard.component';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
+  {
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'tiendas', component: TiendasComponent, canActivate: [roleGuard(['ADMIN_SISTEMA'])] },
+      { path: 'usuarios', component: UsuariosComponent, canActivate: [roleGuard(['ADMIN_SISTEMA', 'ADMIN_TIENDA'])] },
+      { path: 'dashboard', component: DashboardComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+    ]
+  },
+  { path: '**', redirectTo: 'login' }
+];
