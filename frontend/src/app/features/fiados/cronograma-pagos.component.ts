@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { simbolo } from '../../core/models/cobranza.model';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 
 interface FiadoItem {
@@ -52,7 +53,7 @@ interface FiadoItem {
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Capital / Capitalizado</div>
-          <div class="kpi-value" style="font-size:20px;">S/ {{ f.montoCapitalizado | number:'1.2-2' }}</div>
+          <div class="kpi-value" style="font-size:20px;">{{ simbolo(f.moneda) }} {{ f.montoCapitalizado | number:'1.2-2' }}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Tasa pactada</div>
@@ -84,10 +85,10 @@ interface FiadoItem {
                 <tr>
                   <td>{{ c.numeroCuota }}</td>
                   <td>{{ c.fechaVencimiento }}</td>
-                  <td class="text-right">S/ {{ c.cuotaFija | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ c.interes | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ c.amortizacion | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ c.saldoFinal | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.cuotaFija | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.interes | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.amortizacion | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ c.saldoFinal | number:'1.2-2' }}</td>
                   <td>
                     <span class="badge" [class.badge-success]="c.estado === 'PAGADO'" [class.badge-info]="c.estado === 'PENDIENTE'">
                       {{ c.estado }}
@@ -132,8 +133,8 @@ interface FiadoItem {
                   <td>{{ f.fechaHoraCompra | date:'dd/MM/yyyy' }}</td>
                   <td><span class="badge badge-info">{{ f.modalidadPago }}</span></td>
                   <td>{{ f.plazoMeses }}</td>
-                  <td class="text-right">S/ {{ f.montoPrincipal | number:'1.2-2' }}</td>
-                  <td class="text-right">S/ {{ f.montoCapitalizado | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ f.montoPrincipal | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ simbolo(f.moneda) }} {{ f.montoCapitalizado | number:'1.2-2' }}</td>
                   <td>
                     <span class="badge" [class.badge-success]="f.estado === 'PAGADO'" [class.badge-warning]="f.estado === 'ACTIVO'">
                       {{ f.estado }}
@@ -158,6 +159,7 @@ interface FiadoItem {
   `
 })
 export class CronogramaPagosComponent implements OnInit {
+  readonly simbolo = simbolo;
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly apiUrl = `${resolveApiBaseUrl()}/fiados`;
