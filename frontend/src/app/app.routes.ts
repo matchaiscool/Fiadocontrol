@@ -8,6 +8,8 @@ import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CatalogoComponent } from './features/catalogo/catalogo.component';
 import { ClientesListComponent } from './features/clientes/clientes-list.component';
 import { ClienteFormComponent } from './features/clientes/cliente-form.component';
+import { RegistrarFiadoComponent } from './features/fiados/registrar-fiado.component';
+import { CronogramaPagosComponent } from './features/fiados/cronograma-pagos.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -23,6 +25,9 @@ export const routes: Routes = [
       { path: 'clientes', component: ClientesListComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'clientes/nuevo', component: ClienteFormComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'clientes/:id/editar', component: ClienteFormComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'fiados/nuevo', component: RegistrarFiadoComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'fiados/lista', component: CronogramaPagosComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'fiados/:id/cronograma', component: CronogramaPagosComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
