@@ -8,6 +8,6 @@ import java.util.Optional;
 
 public interface PagoRepository extends JpaRepository<Pago, Integer> {
     List<Pago> findByEstadoCuentaTiendaIdTiendaOrderByIdPagoDesc(Integer idTienda);
-    List<Pago> findTop5ByEstadoCuentaTiendaIdTiendaOrderByIdPagoDesc(Integer idTienda);
+    List<Pago> findTop5ByEstadoCuentaTiendaIdTiendaOrderByFechaPagoDescIdPagoDesc(Integer idTienda);
     Optional<Pago> findFirstByEstadoCuentaIdEstadoCuenta(Integer idEstadoCuenta);
 }
