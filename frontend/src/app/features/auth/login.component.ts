@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FieldHelpComponent],
   template: `
     <div class="login-page">
       <div class="login-card">
@@ -23,12 +24,12 @@ import { AuthService } from '../../core/services/auth.service';
         @if (!isRegisterMode()) {
           <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
             <div class="form-group">
-              <label for="email">Correo electrónico</label>
+              <label for="email">Correo electrónico<app-field-help texto="Correo usado para iniciar sesión." /></label>
               <input id="email" type="email" formControlName="email" placeholder="ejemplo@correo.com" />
             </div>
 
             <div class="form-group" style="margin-top: 14px;">
-              <label for="password">Contraseña</label>
+              <label for="password">Contraseña<app-field-help texto="Clave de acceso de la cuenta." /></label>
               <input id="password" type="password" formControlName="password" placeholder="••••••••" />
             </div>
 
@@ -45,32 +46,32 @@ import { AuthService } from '../../core/services/auth.service';
           <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
             <div class="form-grid" style="gap: 12px;">
               <div class="form-group">
-                <label>Nombres</label>
+                <label>Nombres<app-field-help texto="Nombres completos, como figuran en el DNI." /></label>
                 <input type="text" formControlName="nombres" placeholder="Sus nombres" />
               </div>
               <div class="form-group">
-                <label>Apellidos</label>
+                <label>Apellidos<app-field-help texto="Apellidos completos, como figuran en el DNI." /></label>
                 <input type="text" formControlName="apellidos" placeholder="Sus apellidos" />
               </div>
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-              <label>Usuario</label>
+              <label>Usuario<app-field-help texto="Nombre de usuario único." /></label>
               <input type="text" formControlName="username" placeholder="usuario123" />
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-              <label>Correo electrónico</label>
+              <label>Correo electrónico<app-field-help texto="Correo usado para iniciar sesión." /></label>
               <input type="email" formControlName="email" placeholder="ejemplo@correo.com" />
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-              <label>Teléfono</label>
+              <label>Teléfono<app-field-help texto="Número de contacto, sin espacios ni guiones." /></label>
               <input type="text" formControlName="telefono" placeholder="999888777" />
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-              <label>Contraseña</label>
+              <label>Contraseña<app-field-help texto="Clave de acceso de la cuenta." /></label>
               <input type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
             </div>
 

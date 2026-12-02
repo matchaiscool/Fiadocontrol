@@ -5,11 +5,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { ClienteItem } from './clientes-list.component';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 @Component({
   selector: 'app-cliente-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -27,37 +28,37 @@ import { ClienteItem } from './clientes-list.component';
       <form [formGroup]="form" (ngSubmit)="guardar()">
         <div class="form-grid">
           <div class="form-group">
-            <label>Nombres</label>
+            <label>Nombres<app-field-help texto="Nombres completos, como figuran en el DNI." /></label>
             <input type="text" formControlName="nombres" placeholder="Ingrese los nombres" />
           </div>
           <div class="form-group">
-            <label>Apellidos</label>
+            <label>Apellidos<app-field-help texto="Apellidos completos, como figuran en el DNI." /></label>
             <input type="text" formControlName="apellidos" placeholder="Ingrese los apellidos" />
           </div>
         </div>
 
         <div class="form-grid-3" style="margin-top: 14px;">
           <div class="form-group">
-            <label>N° documento (DNI - 8 dígitos)</label>
+            <label>N° documento (DNI - 8 dígitos)<app-field-help texto="DNI de 8 dígitos. No puede repetirse en la misma tienda." /></label>
             <input type="text" maxlength="8" formControlName="dni" placeholder="Ingrese el DNI" />
           </div>
           <div class="form-group">
-            <label>Teléfono</label>
+            <label>Teléfono<app-field-help texto="Número de contacto, sin espacios ni guiones." /></label>
             <input type="text" formControlName="telefono" placeholder="Ingrese el teléfono" />
           </div>
           <div class="form-group">
-            <label>Correo electrónico (acceso portal)</label>
+            <label>Correo electrónico (acceso portal)<app-field-help texto="Correo usado para iniciar sesión." /></label>
             <input type="email" formControlName="email" placeholder="cliente@correo.com" />
           </div>
         </div>
 
         <div class="form-grid" style="margin-top: 14px;">
           <div class="form-group">
-            <label>Dirección</label>
+            <label>Dirección<app-field-help texto="Calle, número y distrito." /></label>
             <input type="text" formControlName="direccion" placeholder="Ingrese la dirección" />
           </div>
           <div class="form-group">
-            <label>Estado</label>
+            <label>Estado<app-field-help texto="Indica si el registro está activo o dado de baja." /></label>
             <select formControlName="estadoActivo">
               <option [ngValue]="true">Activo</option>
               <option [ngValue]="false">Inactivo</option>
@@ -68,37 +69,37 @@ import { ClienteItem } from './clientes-list.component';
         <div class="card-title" style="margin-top: 24px;">Condiciones Crediticias y Tasas Pactadas</div>
         <div class="form-grid-3">
           <div class="form-group">
-            <label>Moneda</label>
+            <label>Moneda<app-field-help texto="Moneda de la línea de crédito y de todos sus cálculos." /></label>
             <select formControlName="moneda">
               <option value="PEN">Soles (PEN)</option>
               <option value="USD">Dólares (USD)</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Límite de crédito</label>
+            <label>Límite de crédito<app-field-help texto="Máximo que el cliente puede deber. Se rechazan las compras que lo superen." /></label>
             <input type="number" step="0.01" formControlName="limiteCredito" placeholder="1000.00" />
           </div>
           <div class="form-group">
-            <label>Plazo máximo (meses)</label>
+            <label>Plazo máximo (meses)<app-field-help texto="Cantidad máxima de cuotas mensuales permitida." /></label>
             <input type="number" min="1" formControlName="maxMeses" />
           </div>
 
           <div class="form-group">
-            <label>Tipo de tasa compensatoria</label>
+            <label>Tipo de tasa compensatoria<app-field-help texto="Nominal: depende de la capitalización. Efectiva: ya la incluye." /></label>
             <select formControlName="tipoTasa">
               <option value="NOMINAL">Nominal (TN)</option>
               <option value="EFECTIVA">Efectiva (TE)</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Período de tasa compensatoria</label>
+            <label>Período de tasa compensatoria<app-field-help texto="Tiempo al que corresponde la tasa. Año de 360 días y mes de 30." /></label>
             <select formControlName="periodoTasa">
               <option value="ANUAL">Anual</option>
               <option value="MENSUAL">Mensual</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Capitalización compensatoria</label>
+            <label>Capitalización compensatoria<app-field-help texto="Cada cuántos días se suma el interés al capital. Solo influye en una tasa nominal." /></label>
             <select formControlName="capitalizacionDias">
               <option [ngValue]="1">Diaria (cada 1 día)</option>
               <option [ngValue]="30">Mensual (cada 30 días)</option>
@@ -106,18 +107,18 @@ import { ClienteItem } from './clientes-list.component';
           </div>
 
           <div class="form-group">
-            <label>Tasa compensatoria (%)</label>
+            <label>Tasa compensatoria (%)<app-field-help texto="Interés por el crédito, en porcentaje. Para 24% escriba 24." /></label>
             <input type="number" step="0.0001" formControlName="tasaCompensatoriaPct" placeholder="24.00" />
           </div>
           <div class="form-group">
-            <label>Tipo tasa moratoria</label>
+            <label>Tipo tasa moratoria<app-field-help texto="Indica si la tasa por atraso es nominal o efectiva." /></label>
             <select formControlName="tipoTasaMora">
               <option value="NOMINAL">Nominal (TN)</option>
               <option value="EFECTIVA">Efectiva (TE)</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Período / Cap. mora</label>
+            <label>Período / Cap. mora<app-field-help texto="Tiempo al que corresponde la tasa por atraso." /><app-field-help texto="Cada cuántos días se suma la mora. Solo influye en una tasa nominal." /></label>
             <div style="display:flex; gap:8px;">
               <select formControlName="periodoTasaMora">
                 <option value="ANUAL">Anual</option>
@@ -131,15 +132,15 @@ import { ClienteItem } from './clientes-list.component';
           </div>
 
           <div class="form-group">
-            <label>Tasa moratoria (%)</label>
+            <label>Tasa moratoria (%)<app-field-help texto="Interés por pagar tarde, en porcentaje. Para 12% escriba 12." /></label>
             <input type="number" step="0.0001" formControlName="tasaMoratoriaPct" placeholder="12.00" />
           </div>
           <div class="form-group">
-            <label>Día de corte mensual (1-30)</label>
+            <label>Día de corte mensual (1-30)<app-field-help texto="Último día del ciclo. Las compras posteriores pasan al mes siguiente." /></label>
             <input type="number" min="1" max="30" formControlName="diaCorte" />
           </div>
           <div class="form-group">
-            <label>Día límite de pago (1-30)</label>
+            <label>Día límite de pago (1-30)<app-field-help texto="Día límite para pagar sin mora. Debe ser coherente con el día de corte." /></label>
             <input type="number" min="1" max="30" formControlName="diaPago" />
           </div>
         </div>

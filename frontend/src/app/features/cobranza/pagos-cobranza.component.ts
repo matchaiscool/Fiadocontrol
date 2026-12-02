@@ -5,11 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { EstadoCuentaItem, Evaluacion, PagoItem, hoyLocal, simbolo } from '../../core/models/cobranza.model';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 @Component({
   selector: 'app-pagos-cobranza',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -25,7 +26,7 @@ import { EstadoCuentaItem, Evaluacion, PagoItem, hoyLocal, simbolo } from '../..
       <div class="card-title">Liquidación total</div>
       <div class="form-grid-3">
         <div class="form-group">
-          <label>Estado de cuenta pendiente</label>
+          <label>Estado de cuenta pendiente<app-field-help texto="Estado de cuenta que desea cobrar." /></label>
           <select [(ngModel)]="idEstado" (ngModelChange)="evaluar()">
             <option [ngValue]="0">Seleccione...</option>
             @for (e of pendientes(); track e.idEstadoCuenta) {
@@ -36,11 +37,11 @@ import { EstadoCuentaItem, Evaluacion, PagoItem, hoyLocal, simbolo } from '../..
           </select>
         </div>
         <div class="form-group">
-          <label>Fecha de evaluación</label>
+          <label>Fecha de evaluación<app-field-help texto="Día en que se calcula el total. Si pasa de la fecha de pago, se agrega mora." /></label>
           <input type="date" [(ngModel)]="fecha" (ngModelChange)="evaluar()" />
         </div>
         <div class="form-group">
-          <label>Método de pago</label>
+          <label>Método de pago<app-field-help texto="Medio con el que paga el cliente. Se debe pagar el total exacto." /></label>
           <select [(ngModel)]="metodo">
             <option value="EFECTIVO">Efectivo</option>
             <option value="YAPE">Yape</option>

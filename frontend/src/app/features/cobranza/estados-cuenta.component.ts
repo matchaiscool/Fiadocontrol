@@ -7,11 +7,12 @@ import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { EstadoCuentaItem, hoyLocal, simbolo } from '../../core/models/cobranza.model';
 import { ClienteItem } from '../clientes/clientes-list.component';
 import { EstadoDetalleComponent } from './estado-detalle.component';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 @Component({
   selector: 'app-estados-cuenta',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, EstadoDetalleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, EstadoDetalleComponent, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -27,7 +28,7 @@ import { EstadoDetalleComponent } from './estado-detalle.component';
       <div class="card-title">Generar estado de cuenta</div>
       <div class="form-grid-3">
         <div class="form-group">
-          <label>Cliente</label>
+          <label>Cliente<app-field-help texto="Cliente del crédito." /></label>
           <select [(ngModel)]="idCliente" (ngModelChange)="cargar()">
             <option [ngValue]="0">Todos los clientes</option>
             @for (c of clientes(); track c.idCliente) {
@@ -36,7 +37,7 @@ import { EstadoDetalleComponent } from './estado-detalle.component';
           </select>
         </div>
         <div class="form-group">
-          <label>Mes de pago</label>
+          <label>Mes de pago<app-field-help texto="Mes en el que vence el pago." /></label>
           <input type="month" [(ngModel)]="periodo" />
         </div>
         <div class="form-group" style="justify-content:flex-end;">

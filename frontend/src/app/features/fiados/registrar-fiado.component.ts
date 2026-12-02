@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { ClienteItem } from '../clientes/clientes-list.component';
 import { ProductoItem } from '../catalogo/catalogo.component';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 interface CuotaSim {
   numeroCuota: number;
@@ -49,7 +50,7 @@ interface CartItem {
 @Component({
   selector: 'app-registrar-fiado',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -66,7 +67,7 @@ interface CartItem {
       <div class="card">
         <form [formGroup]="form">
           <div class="form-group">
-            <label>Cliente</label>
+            <label>Cliente<app-field-help texto="Cliente del crédito." /></label>
             <select formControlName="idCliente" (change)="onClienteChange()">
               <option [ngValue]="0">Seleccione un cliente</option>
               @for (c of clientes(); track c.idCliente) {
@@ -79,22 +80,22 @@ interface CartItem {
 
           <div class="form-grid" style="margin-top: 14px;">
             <div class="form-group">
-              <label>Modalidad de pago</label>
+              <label>Modalidad de pago<app-field-help texto="Fin de mes: un solo pago. Cuotas: pagos mensuales con método francés." /></label>
               <select formControlName="modalidadPago">
                 <option value="CUOTAS_FRANCES">Cuotas Mensuales (Método Francés)</option>
                 <option value="FIN_MES">Fin de Mes</option>
               </select>
             </div>
             <div class="form-group">
-              <label>N° cuotas (meses)</label>
+              <label>N° cuotas (meses)<app-field-help texto="Número de cuotas. No puede superar el plazo máximo del cliente." /></label>
               <input type="number" min="1" formControlName="plazoMeses" [readonly]="form.controls.modalidadPago.value === 'FIN_MES'" />
             </div>
             <div class="form-group">
-              <label>Fecha de compra (simulación)</label>
+              <label>Fecha de compra (simulación)<app-field-help texto="Fecha de la compra. Determina el ciclo y los días de interés." /></label>
               <input type="date" formControlName="fechaCompra" />
             </div>
             <div class="form-group">
-              <label>Monto directo (si no usa catálogo)</label>
+              <label>Monto directo (si no usa catálogo)<app-field-help texto="Importe de la compra cuando no se eligen productos del catálogo." /></label>
               <input type="number" step="0.01" formControlName="montoDirecto" placeholder="0.00" />
             </div>
           </div>
@@ -102,7 +103,7 @@ interface CartItem {
           <div class="card-title" style="margin-top: 20px;">Agregar productos del catálogo</div>
           <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
             <div class="form-group" style="flex:1; min-width:200px;">
-              <label>Producto / Servicio</label>
+              <label>Producto / Servicio<app-field-help texto="Producto o servicio que se agregará a la compra." /></label>
               <select [(ngModel)]="selectedProdId" [ngModelOptions]="{standalone: true}">
                 <option [ngValue]="0">Seleccione un producto...</option>
                 @for (p of productos(); track p.idProducto) {
@@ -111,7 +112,7 @@ interface CartItem {
               </select>
             </div>
             <div class="form-group" style="width:100px;">
-              <label>Cantidad</label>
+              <label>Cantidad<app-field-help texto="Cantidad que se lleva el cliente." /></label>
               <input type="number" min="1" [(ngModel)]="selectedQty" [ngModelOptions]="{standalone: true}" />
             </div>
             <button type="button" class="btn btn-outline" (click)="agregarItem()">+ Agregar</button>
