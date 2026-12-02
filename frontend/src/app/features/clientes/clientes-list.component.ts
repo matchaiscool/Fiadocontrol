@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 export interface ClienteItem {
   idCliente: number;
@@ -34,7 +35,7 @@ export interface ClienteItem {
 @Component({
   selector: 'app-clientes-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -46,6 +47,7 @@ export interface ClienteItem {
     <div class="card">
       <div class="search-bar">
         <input type="text" [(ngModel)]="search" (ngModelChange)="cargar()" placeholder="Buscar cliente por DNI, nombre o teléfono..." />
+        <app-field-help texto="Escriba parte del dato para filtrar la lista." />
         <a routerLink="/clientes/nuevo" class="btn btn-primary">+ Nuevo cliente</a>
       </div>
 

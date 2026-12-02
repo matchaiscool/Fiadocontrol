@@ -12,6 +12,9 @@ import { RegistrarFiadoComponent } from './features/fiados/registrar-fiado.compo
 import { CronogramaPagosComponent } from './features/fiados/cronograma-pagos.component';
 import { EstadosCuentaComponent } from './features/cobranza/estados-cuenta.component';
 import { PagosCobranzaComponent } from './features/cobranza/pagos-cobranza.component';
+import { MiCuentaResumenComponent } from './features/portal/mi-cuenta-resumen.component';
+import { MisComprasComponent } from './features/portal/mis-compras.component';
+import { MisEstadosCuentaComponent } from './features/portal/mis-estados-cuenta.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -32,6 +35,9 @@ export const routes: Routes = [
       { path: 'fiados/:id/cronograma', component: CronogramaPagosComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'estados-cuenta', component: EstadosCuentaComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
       { path: 'pagos', component: PagosCobranzaComponent, canActivate: [roleGuard(['ADMIN_TIENDA'])] },
+      { path: 'mi-cuenta', component: MiCuentaResumenComponent, canActivate: [roleGuard(['CLIENTE'])] },
+      { path: 'mis-compras', component: MisComprasComponent, canActivate: [roleGuard(['CLIENTE'])] },
+      { path: 'mis-estados', component: MisEstadosCuentaComponent, canActivate: [roleGuard(['CLIENTE'])] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

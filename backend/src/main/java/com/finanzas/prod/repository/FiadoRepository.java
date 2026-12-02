@@ -17,7 +17,7 @@ public interface FiadoRepository extends JpaRepository<Fiado, Integer> {
     List<Fiado> findByEstadoCuentaIdEstadoCuentaOrderByFechaHoraCompraAsc(Integer idEstadoCuenta);
     List<Fiado> findByClienteIdClienteAndModalidadPagoAndEstadoAndEstadoCuentaIsNullAndFechaPagoCicloBetween(
             Integer idCliente, String modalidadPago, String estado, LocalDate desde, LocalDate hasta);
-    List<Fiado> findTop5ByTiendaIdTiendaOrderByIdFiadoDesc(Integer idTienda);
+    List<Fiado> findTop5ByTiendaIdTiendaOrderByFechaHoraCompraDescIdFiadoDesc(Integer idTienda);
 
     @Query("select distinct f.cliente.idCliente from Fiado f where f.tienda.idTienda = :idTienda "
             + "and f.modalidadPago = 'FIN_MES' and f.estado <> 'PAGADO' and f.fechaPagoCiclo < :hoy")

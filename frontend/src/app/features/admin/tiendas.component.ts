@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 interface Tienda {
   idTienda: number;
@@ -21,7 +22,7 @@ interface Tienda {
 @Component({
   selector: 'app-tiendas',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -46,27 +47,27 @@ interface Tienda {
         <form [formGroup]="form" (ngSubmit)="guardar()">
           <div class="form-grid">
             <div class="form-group">
-              <label>Nombre comercial</label>
+              <label>Nombre comercial<app-field-help texto="Nombre con el que los clientes conocen la tienda." /></label>
               <input type="text" formControlName="nombreComercial" placeholder="Ej. Bodega San Martín" />
             </div>
             <div class="form-group">
-              <label>Giro de negocio</label>
+              <label>Giro de negocio<app-field-help texto="Actividad de la tienda, por ejemplo bodega o peluquería." /></label>
               <input type="text" formControlName="giroNegocio" placeholder="Ej. Abarrotes / Bazar / Peluquería" />
             </div>
             <div class="form-group">
-              <label>RUC (11 dígitos)</label>
+              <label>RUC (11 dígitos)<app-field-help texto="RUC de 11 dígitos. No puede repetirse entre tiendas." /></label>
               <input type="text" formControlName="rucComerciante" maxlength="11" placeholder="20123456789" />
             </div>
             <div class="form-group">
-              <label>DNI del comerciante (8 dígitos)</label>
+              <label>DNI del comerciante (8 dígitos)<app-field-help texto="DNI de 8 dígitos del dueño de la tienda." /></label>
               <input type="text" formControlName="dniComerciante" maxlength="8" placeholder="12345678" />
             </div>
             <div class="form-group">
-              <label>Dirección</label>
+              <label>Dirección<app-field-help texto="Calle, número y distrito." /></label>
               <input type="text" formControlName="direccion" placeholder="Av. Principal 123" />
             </div>
             <div class="form-group">
-              <label>Teléfono</label>
+              <label>Teléfono<app-field-help texto="Número de contacto, sin espacios ni guiones." /></label>
               <input type="text" formControlName="telefono" placeholder="987654321" />
             </div>
           </div>
@@ -74,23 +75,23 @@ interface Tienda {
           <div class="card-title" style="margin-top: 20px;">Credenciales del Administrador de Tienda</div>
           <div class="form-grid">
             <div class="form-group">
-              <label>Nombres del administrador</label>
+              <label>Nombres del administrador<app-field-help texto="Nombres de quien administrará la tienda." /></label>
               <input type="text" formControlName="adminNombres" placeholder="Nombres" />
             </div>
             <div class="form-group">
-              <label>Apellidos del administrador</label>
+              <label>Apellidos del administrador<app-field-help texto="Apellidos de quien administrará la tienda." /></label>
               <input type="text" formControlName="adminApellidos" placeholder="Apellidos" />
             </div>
             <div class="form-group">
-              <label>Usuario</label>
+              <label>Usuario<app-field-help texto="Nombre de usuario único del administrador." /></label>
               <input type="text" formControlName="adminUsername" placeholder="admin_bodega" />
             </div>
             <div class="form-group">
-              <label>Correo electrónico</label>
+              <label>Correo electrónico<app-field-help texto="Correo con el que el administrador iniciará sesión." /></label>
               <input type="email" formControlName="adminEmail" placeholder="correo@tienda.com" />
             </div>
             <div class="form-group">
-              <label>Contraseña inicial</label>
+              <label>Contraseña inicial<app-field-help texto="Clave inicial de acceso. Mínimo 6 caracteres." /></label>
               <input type="password" formControlName="adminPassword" placeholder="Mínimo 6 caracteres" />
             </div>
           </div>

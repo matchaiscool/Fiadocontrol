@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 export interface ProductoItem {
   idProducto: number;
@@ -23,7 +24,7 @@ export interface ProductoItem {
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -44,35 +45,35 @@ export interface ProductoItem {
         <form [formGroup]="form" (ngSubmit)="guardar()">
           <div class="form-grid-3">
             <div class="form-group">
-              <label>Código</label>
+              <label>Código<app-field-help texto="Código del producto. No puede repetirse en la misma tienda." /></label>
               <input type="text" formControlName="codigo" placeholder="PROD-001" />
             </div>
             <div class="form-group">
-              <label>Nombre</label>
+              <label>Nombre<app-field-help texto="Nombre del producto o servicio que verá al registrar la compra." /></label>
               <input type="text" formControlName="nombre" placeholder="Nombre del producto o servicio" />
             </div>
             <div class="form-group">
-              <label>Unidad de medida</label>
+              <label>Unidad de medida<app-field-help texto="Forma en que se vende: unidad, kilo, caja o servicio." /></label>
               <input type="text" formControlName="unidadMedida" placeholder="Unidad / Saco / Caja / Servicio" />
             </div>
             <div class="form-group">
-              <label>Marca</label>
+              <label>Marca<app-field-help texto="Marca comercial del producto." /></label>
               <input type="text" formControlName="marca" placeholder="Marca" />
             </div>
             <div class="form-group">
-              <label>Proveedor</label>
+              <label>Proveedor<app-field-help texto="Empresa o persona que lo abastece." /></label>
               <input type="text" formControlName="proveedor" placeholder="Proveedor" />
             </div>
             <div class="form-group">
-              <label>URL de imagen</label>
+              <label>URL de imagen<app-field-help texto="Dirección web de la foto del producto." /></label>
               <input type="text" formControlName="imagenUrl" placeholder="https://..." />
             </div>
             <div class="form-group">
-              <label>Precio al contado (S/)</label>
+              <label>Precio al contado (S/)<app-field-help texto="Precio en soles si se paga al momento." /></label>
               <input type="number" step="0.01" formControlName="precioContado" />
             </div>
             <div class="form-group">
-              <label>Precio de lista a crédito (S/)</label>
+              <label>Precio de lista a crédito (S/)<app-field-help texto="Precio en soles si se vende al fiado, sin contar intereses." /></label>
               <input type="number" step="0.01" formControlName="precioCredito" />
             </div>
             <div class="form-group">
@@ -81,15 +82,17 @@ export interface ProductoItem {
                 <label style="font-weight: 500; cursor: pointer;">
                   <input type="checkbox" formControlName="permiteFinMes" style="width: auto;" /> Fin de mes
                 </label>
+                <app-field-help texto="Permite pagar todo en la fecha de pago del ciclo." />
                 <label style="font-weight: 500; cursor: pointer;">
                   <input type="checkbox" formControlName="permiteCuotas" style="width: auto;" /> Cuotas
                 </label>
+                <app-field-help texto="Permite pagar en cuotas mensuales." />
               </div>
             </div>
           </div>
 
           <div class="form-group" style="margin-top: 14px;">
-            <label>Descripción</label>
+            <label>Descripción<app-field-help texto="Detalle breve del producto o servicio." /></label>
             <textarea rows="2" formControlName="descripcion" placeholder="Descripción breve"></textarea>
           </div>
 
@@ -106,6 +109,7 @@ export interface ProductoItem {
     <div class="card">
       <div class="search-bar">
         <input type="text" [(ngModel)]="search" (ngModelChange)="cargar()" placeholder="Buscar por código, nombre o marca..." />
+        <app-field-help texto="Escriba parte del dato para filtrar la lista." />
       </div>
 
       <div class="table-wrapper">

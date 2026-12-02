@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService, resolveApiBaseUrl } from '../../core/services/auth.service';
 import { Rol } from '../../core/models/auth.model';
+import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
 interface UsuarioItem {
   idUsuario: number;
@@ -19,7 +20,7 @@ interface UsuarioItem {
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FieldHelpComponent],
   template: `
     <div class="page-header">
       <div>
@@ -39,30 +40,30 @@ interface UsuarioItem {
       <form [formGroup]="form" (ngSubmit)="guardar()">
         <div class="form-grid">
           <div class="form-group">
-            <label>Nombres</label>
+            <label>Nombres<app-field-help texto="Nombres completos, como figuran en el DNI." /></label>
             <input type="text" formControlName="nombres" placeholder="Ingrese los nombres" />
           </div>
           <div class="form-group">
-            <label>Apellidos</label>
+            <label>Apellidos<app-field-help texto="Apellidos completos, como figuran en el DNI." /></label>
             <input type="text" formControlName="apellidos" placeholder="Ingrese los apellidos" />
           </div>
 
           <div class="form-group full-width">
-            <label>Correo electrónico</label>
+            <label>Correo electrónico<app-field-help texto="Correo usado para iniciar sesión." /></label>
             <input type="email" formControlName="email" placeholder="ejemplo@correo.com" />
           </div>
 
           <div class="form-group">
-            <label>Contraseña</label>
+            <label>Contraseña<app-field-help texto="Clave de acceso de la cuenta." /></label>
             <input type="password" formControlName="password" placeholder="Ingrese una contraseña" />
           </div>
           <div class="form-group">
-            <label>Confirmar contraseña</label>
+            <label>Confirmar contraseña<app-field-help texto="Repita exactamente la misma contraseña." /></label>
             <input type="password" formControlName="confirmPassword" placeholder="Confirme la contraseña" />
           </div>
 
           <div class="form-group">
-            <label>Rol</label>
+            <label>Rol<app-field-help texto="Define qué pantallas y acciones podrá usar la persona." /></label>
             <select formControlName="rol">
               <option value="">Seleccione un rol</option>
               @if (isSysAdmin()) {
@@ -73,12 +74,12 @@ interface UsuarioItem {
             </select>
           </div>
           <div class="form-group">
-            <label>Teléfono</label>
+            <label>Teléfono<app-field-help texto="Número de contacto, sin espacios ni guiones." /></label>
             <input type="text" formControlName="telefono" placeholder="Ingrese el número de teléfono" />
           </div>
 
           <div class="form-group full-width">
-            <label>Estado</label>
+            <label>Estado<app-field-help texto="Indica si el registro está activo o dado de baja." /></label>
             <select formControlName="estadoActivo">
               <option [ngValue]="true">Activo</option>
               <option [ngValue]="false">Inactivo</option>
