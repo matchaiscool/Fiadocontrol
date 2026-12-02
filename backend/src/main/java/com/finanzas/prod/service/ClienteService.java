@@ -29,13 +29,13 @@ public class ClienteService {
     private final PasswordEncoder passwordEncoder;
 
     public List<ClienteResponse> listar(UsuarioPrincipal principal, String q) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         List<Cliente> lista = clienteRepository.findByTiendaIdTiendaOrderByIdClienteDesc(idTienda);
         if (q != null && !q.isBlank()) {
             String term = q.trim().toLowerCase();
             lista = lista.stream()
                     .filter(c -> c.getDni().contains(term)
-                            || (c.getNombres() + " " + c.getApellidos()).toLowerCase().contains(term)
+                            || c.getNombreCompleto().toLowerCase().contains(term)
                             || c.getTelefono().contains(term))
                     .toList();
         }
@@ -43,15 +43,12 @@ public class ClienteService {
     }
 
     public ClienteResponse obtenerPorId(Integer id, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
-        Cliente c = clienteRepository.findByIdClienteAndTiendaIdTienda(id, idTienda)
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
-        return toResponse(c);
+        return toResponse(buscar(id, principal.requireTienda()));
     }
 
     @Transactional
     public ClienteResponse crear(ClienteRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         validarFechasCiclo(req.diaCorte(), req.diaPago());
 
         if (clienteRepository.existsByTiendaIdTiendaAndDni(idTienda, req.dni().trim())) {
@@ -117,11 +114,10 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse actualizar(Integer id, ClienteRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         validarFechasCiclo(req.diaCorte(), req.diaPago());
 
-        Cliente c = clienteRepository.findByIdClienteAndTiendaIdTienda(id, idTienda)
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
+        Cliente c = buscar(id, idTienda);
 
         if (!c.getDni().equals(req.dni().trim())
                 && clienteRepository.existsByTiendaIdTiendaAndDni(idTienda, req.dni().trim())) {
@@ -153,11 +149,14 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse cambiarEstado(Integer id, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
-        Cliente c = clienteRepository.findByIdClienteAndTiendaIdTienda(id, idTienda)
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
+        Cliente c = buscar(id, principal.requireTienda());
         c.setEstadoActivo(!Boolean.TRUE.equals(c.getEstadoActivo()));
         return toResponse(clienteRepository.save(c));
+    }
+
+    private Cliente buscar(Integer id, Integer idTienda) {
+        return clienteRepository.findByIdClienteAndTiendaIdTienda(id, idTienda)
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
     }
 
     private void validarFechasCiclo(Integer diaCorte, Integer diaPago) {
@@ -166,15 +165,7 @@ public class ClienteService {
         }
     }
 
-    private Integer requireTienda(UsuarioPrincipal principal) {
-        if (principal.getIdTienda() == null) {
-            throw new BusinessException("El usuario no está asociado a un comercio.");
-        }
-        return principal.getIdTienda();
-    }
-
     public ClienteResponse toResponse(Cliente c) {
-        BigDecimal disponible = c.getLimiteCredito().subtract(c.getSaldoUtilizado());
         return new ClienteResponse(
                 c.getIdCliente(),
                 c.getUsuario().getIdUsuario(),
@@ -188,7 +179,7 @@ public class ClienteService {
                 c.getMoneda(),
                 c.getLimiteCredito(),
                 c.getSaldoUtilizado(),
-                disponible,
+                c.getCreditoDisponible(),
                 c.getMaxMeses(),
                 c.getTipoTasa(),
                 c.getPeriodoTasa(),

@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class JwtUtil {
@@ -46,20 +47,16 @@ public class JwtUtil {
                 .compact();
     }
 
-    public Claims parseToken(String token) {
-        return Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-    }
-
-    public boolean isValid(String token) {
+    /** Devuelve vacío si el token es inválido o expiró. */
+    public Optional<Claims> parseToken(String token) {
         try {
-            parseToken(token);
-            return true;
+            return Optional.of(Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload());
         } catch (Exception e) {
-            return false;
+            return Optional.empty();
         }
     }
 }

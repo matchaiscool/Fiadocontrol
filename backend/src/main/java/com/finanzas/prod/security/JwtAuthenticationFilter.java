@@ -28,8 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
-            if (jwtUtil.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-                Claims claims = jwtUtil.parseToken(token);
+            Claims claims = jwtUtil.parseToken(token).orElse(null);
+            if (claims != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 Integer idUsuario = claims.get("idUsuario", Integer.class);
                 String email = claims.getSubject();
                 Rol rol = Rol.valueOf(claims.get("rol", String.class));

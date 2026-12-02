@@ -22,7 +22,7 @@ public class ProductoService {
     private final TiendaRepository tiendaRepository;
 
     public List<ProductoResponse> listar(UsuarioPrincipal principal, String q) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         List<ProductoServicio> lista = productoRepository.findByTiendaIdTiendaOrderByIdProductoDesc(idTienda);
         if (q != null && !q.isBlank()) {
             String term = q.trim().toLowerCase();
@@ -37,7 +37,7 @@ public class ProductoService {
 
     @Transactional
     public ProductoResponse crear(ProductoRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         validarModalidad(req);
         if (productoRepository.existsByTiendaIdTiendaAndCodigoIgnoreCase(idTienda, req.codigo().trim())) {
             throw new BusinessException("Ya existe un producto con el código " + req.codigo() + " en su comercio.");
@@ -66,10 +66,9 @@ public class ProductoService {
 
     @Transactional
     public ProductoResponse actualizar(Integer id, ProductoRequest req, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
+        Integer idTienda = principal.requireTienda();
         validarModalidad(req);
-        ProductoServicio p = productoRepository.findByIdProductoAndTiendaIdTienda(id, idTienda)
-                .orElseThrow(() -> new ResourceNotFoundException("Producto o servicio no encontrado"));
+        ProductoServicio p = buscar(id, idTienda);
 
         String nuevoCodigo = req.codigo().trim().toUpperCase();
         if (!p.getCodigo().equalsIgnoreCase(nuevoCodigo)
@@ -96,24 +95,20 @@ public class ProductoService {
 
     @Transactional
     public ProductoResponse cambiarEstado(Integer id, UsuarioPrincipal principal) {
-        Integer idTienda = requireTienda(principal);
-        ProductoServicio p = productoRepository.findByIdProductoAndTiendaIdTienda(id, idTienda)
-                .orElseThrow(() -> new ResourceNotFoundException("Producto o servicio no encontrado"));
+        ProductoServicio p = buscar(id, principal.requireTienda());
         p.setEstadoActivo(!Boolean.TRUE.equals(p.getEstadoActivo()));
         return toResponse(productoRepository.save(p));
+    }
+
+    private ProductoServicio buscar(Integer id, Integer idTienda) {
+        return productoRepository.findByIdProductoAndTiendaIdTienda(id, idTienda)
+                .orElseThrow(() -> new ResourceNotFoundException("Producto o servicio no encontrado"));
     }
 
     private void validarModalidad(ProductoRequest req) {
         if (!Boolean.TRUE.equals(req.permiteFinMes()) && !Boolean.TRUE.equals(req.permiteCuotas())) {
             throw new BusinessException("Debe habilitar al menos una modalidad de pago (Fin de mes o Cuotas).");
         }
-    }
-
-    private Integer requireTienda(UsuarioPrincipal principal) {
-        if (principal.getIdTienda() == null) {
-            throw new BusinessException("El usuario no está asociado a un comercio.");
-        }
-        return principal.getIdTienda();
     }
 
     private ProductoResponse toResponse(ProductoServicio p) {
