@@ -35,7 +35,10 @@ public class FiadoDtos {
             @Valid
             List<ItemCompraRequest> items,
 
-            LocalDate fechaCompra
+            LocalDate fechaCompra,
+
+            @DecimalMin(value = "1", message = "El tipo de cambio debe ser soles por dólar (1 o más)")
+            BigDecimal tipoCambio // solo para clientes en USD
     ) {}
 
     public record CuotaResponse(

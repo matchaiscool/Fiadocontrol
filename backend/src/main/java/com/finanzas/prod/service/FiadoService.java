@@ -51,7 +51,7 @@ public class FiadoService {
         Cliente cliente = clienteRepository.findByIdClienteAndTiendaIdTienda(req.idCliente(), idTienda)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
 
-        BigDecimal montoPrincipal = calcularMontoPrincipal(req, idTienda, false).montoTotal();
+        BigDecimal montoPrincipal = calcularMontoPrincipal(req, cliente, idTienda, false).montoTotal();
         LocalDate fechaCompra = fechaCompra(req);
         int plazo = plazo(req);
 
@@ -129,7 +129,7 @@ public class FiadoService {
             throw new BusinessException("El cliente se encuentra inactivo y no puede registrar nuevas compras al fiado.");
         }
 
-        MontoYDetalles md = calcularMontoPrincipal(req, idTienda, true);
+        MontoYDetalles md = calcularMontoPrincipal(req, cliente, idTienda, true);
         BigDecimal montoPrincipal = md.montoTotal();
 
         // US05: Validación estricta de límite de crédito
@@ -236,13 +236,20 @@ public class FiadoService {
         }
     }
 
-    private MontoYDetalles calcularMontoPrincipal(FiadoRequest req, Integer idTienda, boolean validarModalidadProducto) {
+    private MontoYDetalles calcularMontoPrincipal(FiadoRequest req, Cliente cliente, Integer idTienda, boolean validarModalidadProducto) {
         if (req.items() == null || req.items().isEmpty()) {
             if (req.montoDirecto() == null || req.montoDirecto().signum() <= 0) {
                 throw new BusinessException("Debe seleccionar al menos un producto o ingresar un monto válido.");
             }
             return new MontoYDetalles(req.montoDirecto().setScale(2, RoundingMode.HALF_UP), List.of());
         }
+
+        // El catálogo está en soles: para un cliente en dólares se divide entre el tipo de cambio
+        boolean enDolares = "USD".equals(cliente.getMoneda());
+        if (enDolares && req.tipoCambio() == null) {
+            throw new BusinessException("Ingrese el tipo de cambio para vender productos a un cliente en dólares.");
+        }
+        BigDecimal tipoCambio = enDolares ? req.tipoCambio() : BigDecimal.ONE;
 
         List<DetalleFiado> detalles = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
@@ -256,12 +263,12 @@ public class FiadoService {
                 validarModalidad(prod, req.modalidadPago());
             }
 
-            BigDecimal subtotal = prod.getPrecioCredito().multiply(item.cantidad()).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal subtotal = prod.getPrecioCredito().multiply(item.cantidad()).divide(tipoCambio, 2, RoundingMode.HALF_UP);
             total = total.add(subtotal);
             detalles.add(DetalleFiado.builder()
                     .producto(prod)
                     .cantidad(item.cantidad())
-                    .precioUnitarioCredito(prod.getPrecioCredito())
+                    .precioUnitarioCredito(prod.getPrecioCredito().divide(tipoCambio, 2, RoundingMode.HALF_UP))
                     .subtotal(subtotal)
                     .build());
         }
