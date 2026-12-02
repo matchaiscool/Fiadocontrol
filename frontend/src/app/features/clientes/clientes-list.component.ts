@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { simbolo } from '../../core/models/cobranza.model';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { FieldHelpComponent } from '../../shared/field-help/field-help.component';
 
@@ -73,9 +74,9 @@ export interface ClienteItem {
                 <td>{{ c.dni }}</td>
                 <td><strong>{{ c.nombres }} {{ c.apellidos }}</strong></td>
                 <td>{{ c.telefono }}</td>
-                <td class="text-right">{{ c.moneda === 'USD' ? '$' : 'S/' }} {{ c.limiteCredito | number:'1.2-2' }}</td>
-                <td class="text-right">{{ c.moneda === 'USD' ? '$' : 'S/' }} {{ c.saldoUtilizado | number:'1.2-2' }}</td>
-                <td class="text-right">{{ c.moneda === 'USD' ? '$' : 'S/' }} {{ c.creditoDisponible | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(c.moneda) }} {{ c.limiteCredito | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(c.moneda) }} {{ c.saldoUtilizado | number:'1.2-2' }}</td>
+                <td class="text-right">{{ simbolo(c.moneda) }} {{ c.creditoDisponible | number:'1.2-2' }}</td>
                 <td>
                   {{ c.tipoTasa === 'NOMINAL' ? 'TN' : 'TE' }}
                   {{ c.periodoTasa === 'ANUAL' ? 'A' : 'M' }}
@@ -109,6 +110,7 @@ export interface ClienteItem {
   `
 })
 export class ClientesListComponent implements OnInit {
+  readonly simbolo = simbolo;
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${resolveApiBaseUrl()}/clientes`;
 

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { simbolo } from '../../core/models/cobranza.model';
 import { resolveApiBaseUrl } from '../../core/services/auth.service';
 import { ClienteItem } from '../clientes/clientes-list.component';
 import { ProductoItem } from '../catalogo/catalogo.component';
@@ -72,7 +73,7 @@ interface CartItem {
               <option [ngValue]="0">Seleccione un cliente</option>
               @for (c of clientes(); track c.idCliente) {
                 <option [ngValue]="c.idCliente">
-                  {{ c.nombres }} {{ c.apellidos }} (DNI {{ c.dni }} - Disp: {{ c.moneda === 'USD' ? '$' : 'S/' }} {{ c.creditoDisponible | number:'1.2-2' }})
+                  {{ c.nombres }} {{ c.apellidos }} (DNI {{ c.dni }} - Disp: {{ simbolo(c.moneda) }} {{ c.creditoDisponible | number:'1.2-2' }})
                 </option>
               }
             </select>
@@ -262,6 +263,7 @@ interface CartItem {
   `]
 })
 export class RegistrarFiadoComponent implements OnInit {
+  readonly simbolo = simbolo;
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
