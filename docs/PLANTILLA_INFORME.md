@@ -176,7 +176,7 @@ Regla de tabla: `CONSTRAINT uq_estado_cuenta_periodo UNIQUE (id_cliente, periodo
 
 ## 3. Algoritmos
 
-Se usa año de 360 días y mes de 30. Las tasas se redondean a 7 decimales y el dinero a 2, hacia arriba en la mitad (HALF_UP).
+Las tasas usan año de 360 días y mes de 30. Los días entre fechas se cuentan con el calendario real. Las tasas no se redondean al calcular y se muestran con 7 decimales; el dinero se redondea a 2, hacia arriba en la mitad (HALF_UP).
 
 | Cálculo | Fórmula |
 |---|---|

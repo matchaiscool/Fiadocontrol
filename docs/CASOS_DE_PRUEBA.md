@@ -69,7 +69,7 @@ Todos usan corte el día 20, pago el día 26 y fechas de 2026.
 | Compra | 900.00 el 15/09 | 1200.00 el 22/09 | 500.00 el 10/09 |
 | Tasa | TNA 24%, capitalización diaria | TNA 24%, capitalización diaria | TEA 30%; mora TNA 12%, capitalización diaria |
 | TED | 0.0006667 | 0.0006667 | 0.0007291 |
-| TEM | 0.0201956 | 0.0201956 | No aplica |
+| TEM | 0.0201945 | 0.0201945 | No aplica |
 | Días hasta el pago | 11 | 34 | 16 |
 | Capital con gracia | 906.62 | 1227.50 | No aplica |
 | Cuotas | 314.49, 314.49, 314.51 | 632.40, 632.41 | No aplica |
@@ -77,13 +77,17 @@ Todos usan corte el día 20, pago el día 26 y fechas de 2026.
 | Mora al 06/10 | No aplica | No aplica | 1.69 por 10 días |
 | Total a pagar | 943.49 | 1264.81 | 507.55 |
 
+## Verificación con el Excel validador
+
+Las dos hojas del Excel están en `MotorFinancieroServiceTest` y coinciden al centavo: pago único 509.59 y cuotas 315.88, 315.88 y 315.87. Como en el Excel, las tasas no se redondean antes de calcular (se muestran con 7 decimales) y los días se cuentan restando fechas reales.
+
 ## Diferencias con el documento conceptual
 
 Estos valores del documento no salen de aplicar sus propias fórmulas y redondeos. El sistema conserva las fórmulas.
 
 | Valor | Documento | Sistema |
 |---|---|---|
-| TEM, juegos 1 y 2 | 0.0201955 | 0.0201956 |
+| TEM, juegos 1 y 2 | 0.0201955 | 0.0201945 |
 | Cuota, juego 1 | 314.52 | 314.49 |
 | Última cuota, juego 1 | 314.44 | 314.51 |
 | Capital con gracia, juego 2 | 1227.51 | 1227.50 |

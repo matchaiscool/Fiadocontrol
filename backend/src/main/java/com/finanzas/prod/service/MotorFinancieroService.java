@@ -7,13 +7,14 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class MotorFinancieroService {
 
-    public static final int SCALE_TASA = 7;
+    public static final int SCALE_TASA = 15;
     public static final int SCALE_MONEDA = 2;
     private static final MathContext MC = MathContext.DECIMAL128;
 
@@ -50,7 +51,8 @@ public class MotorFinancieroService {
     ) {}
 
     /**
-     * Convierte una tasa nominal o efectiva a Tasa Efectiva Diaria (TED) con 7 decimales (HALF_UP).
+     * Convierte una tasa nominal o efectiva a Tasa Efectiva Diaria (TED). No se redondea a 7 decimales:
+     * eso se hace solo al mostrarla, para no arrastrar error a los importes.
      * Base comercial: año 360 días, mes 30 días.
      */
     public BigDecimal calcularTED(String tipoTasa, String periodoTasa, int capitalizacionDias, BigDecimal tasa) {
@@ -80,7 +82,7 @@ public class MotorFinancieroService {
     }
 
     /**
-     * Calcula TEM (30 días) a partir de TED (ya redondeada a 7 decimales), redondeada a 7 decimales.
+     * Calcula TEM (30 días) a partir de la TED sin redondear.
      */
     public BigDecimal calcularTEM(BigDecimal ted) {
         double temDouble = Math.pow(1.0 + ted.doubleValue(), 30) - 1.0;
@@ -88,14 +90,10 @@ public class MotorFinancieroService {
     }
 
     /**
-     * Convención comercial 30/360 para conteo de días entre dos fechas.
+     * Días calendario entre dos fechas (resta de fechas).
      */
-    public int calcularDias30_360(LocalDate desde, LocalDate hasta) {
-        int d1 = Math.min(desde.getDayOfMonth(), 30);
-        int d2 = Math.min(hasta.getDayOfMonth(), 30);
-        return (hasta.getYear() - desde.getYear()) * 360
-                + (hasta.getMonthValue() - desde.getMonthValue()) * 30
-                + (d2 - d1);
+    public int calcularDias(LocalDate desde, LocalDate hasta) {
+        return (int) ChronoUnit.DAYS.between(desde, hasta);
     }
 
     /**
@@ -110,7 +108,7 @@ public class MotorFinancieroService {
                 : YearMonth.from(fechaCompra).plusMonths(1);
 
         LocalDate fechaPagoCiclo = fechaEnMes(ymPago.getYear(), ymPago.getMonthValue(), diaPago);
-        int dias = calcularDias30_360(fechaCompra, fechaPagoCiclo);
+        int dias = calcularDias(fechaCompra, fechaPagoCiclo);
         return new CicloResult(fechaPagoCiclo, dias);
     }
 

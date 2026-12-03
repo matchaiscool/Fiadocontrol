@@ -115,7 +115,7 @@ public class EstadoCuentaService {
         Cliente c = e.getCliente();
         BigDecimal tedMora = motor.calcularTED(c.getTipoTasaMora(), c.getPeriodoTasaMora(),
                 c.getCapitalizacionDiasMora(), c.getTasaMoratoria());
-        int dias = Math.max(0, motor.calcularDias30_360(e.getFechaPagoPactada(), fecha));
+        int dias = Math.max(0, motor.calcularDias(e.getFechaPagoPactada(), fecha));
         BigDecimal saldo = e.getTotalCapital().add(e.getTotalInteresCompensatorio());
         BigDecimal mora = motor.calcularInteresCompuesto(saldo, tedMora, dias);
         return new EvaluacionResponse(e.getIdEstadoCuenta(), c.getMoneda(), e.getFechaPagoPactada(), fecha, dias,
@@ -135,7 +135,7 @@ public class EstadoCuentaService {
         List<LineaResponse> lineas = new ArrayList<>();
         for (Fiado f : fiadoRepository.findByEstadoCuentaIdEstadoCuentaOrderByFechaHoraCompraAsc(estado.getIdEstadoCuenta())) {
             LocalDate compra = f.getFechaHoraCompra().toLocalDate();
-            int dias = Math.max(0, motor.calcularDias30_360(compra, f.getFechaPagoCiclo()));
+            int dias = Math.max(0, motor.calcularDias(compra, f.getFechaPagoCiclo()));
             BigDecimal ted = ted(f);
             BigDecimal interes = motor.calcularInteresCompuesto(f.getMontoPrincipal(), ted, dias);
             lineas.add(new LineaResponse(f.getIdFiado(), null, "FIN_MES", compra, descripcion(f),
@@ -146,7 +146,7 @@ public class EstadoCuentaService {
             LocalDate compra = f.getFechaHoraCompra().toLocalDate();
             lineas.add(new LineaResponse(f.getIdFiado(), q.getIdCuota(), "CUOTA", compra,
                     descripcion(f) + " (cuota " + q.getNumeroCuota() + "/" + f.getPlazoMeses() + ")",
-                    f.getMontoPrincipal(), motor.calcularDias30_360(compra, q.getFechaVencimiento()), ted(f),
+                    f.getMontoPrincipal(), motor.calcularDias(compra, q.getFechaVencimiento()), ted(f),
                     q.getInteres(), q.getAmortizacion(), q.getCuotaFija()));
         }
         lineas.sort(Comparator.comparing(LineaResponse::fechaCompra).thenComparing(LineaResponse::idFiado));

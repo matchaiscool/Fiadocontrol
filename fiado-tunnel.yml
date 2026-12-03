@@ -1,0 +1,9 @@
+services:
+  backend:
+    ports: !reset []
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+  frontend:
+    ports: !override
+      - "127.0.0.1:8081:80"
