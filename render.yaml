@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: fiadocontrol-api
+    runtime: docker
+    plan: free
+    branch: vercel-deployment
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Memoria limitada: el plan gratuito da 512 MB
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=45 -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss512k"
+      # Pocas conexiones: la base gratuita se duerme cuando no se usa
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
+      - key: JWT_SECRET
+        generateValue: true
+      # Estos valores se escriben en el panel de Render, nunca en Git
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
