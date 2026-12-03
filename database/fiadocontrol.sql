@@ -226,3 +226,64 @@ SELECT setval('fiados_id_fiado_seq', COALESCE((SELECT MAX(id_fiado) FROM fiados)
 SELECT setval('detalle_fiado_id_detalle_seq', COALESCE((SELECT MAX(id_detalle) FROM detalle_fiado), 1));
 SELECT setval('cronograma_pagos_id_cuota_seq', COALESCE((SELECT MAX(id_cuota) FROM cronograma_pagos), 1));
 SELECT setval('pagos_id_pago_seq', COALESCE((SELECT MAX(id_pago) FROM pagos), 1));
+
+-- Casos del Excel validador.
+-- Si el cliente ya existe no se toca nada. Van después de setval porque usan ids automáticos.
+-- El hash '!' no es una contraseña válida: con estas cuentas no se puede iniciar sesión.
+
+-- Prueba 1: pago único con mora
+WITH u AS (
+    INSERT INTO usuarios (username, email, password_hash, rol, nombres, apellidos, telefono)
+    SELECT 'cli_99000001_1', 'cliente_99000001_1@fiadocontrol.com', '!', 'CLIENTE', 'Excel', 'Prueba Uno', '900000000'
+    WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE id_tienda = 1 AND dni = '99000001')
+    ON CONFLICT DO NOTHING
+    RETURNING id_usuario
+), c AS (
+    INSERT INTO clientes (id_usuario, id_tienda, nombres, apellidos, dni, direccion, telefono, limite_credito, saldo_utilizado,
+        max_meses, tipo_tasa, periodo_tasa, tasa_compensatoria, tasa_moratoria, dia_corte, dia_pago)
+    SELECT id_usuario, 1, 'Excel', 'Prueba Uno', '99000001', 'Cliente ficticio de demostracion', '900000000', 500.00, 500.00,
+        1, 'NOMINAL', 'ANUAL', 0.24, 0.36, 20, 26
+    FROM u
+    RETURNING id_cliente
+), e AS (
+    INSERT INTO estados_cuenta (id_cliente, id_tienda, periodo_mes, periodo_anio, fecha_corte, fecha_pago_pactada,
+        total_capital, total_interes_compensatorio, monto_total_exigible)
+    SELECT id_cliente, 1, 9, 2026, DATE '2026-09-20', DATE '2026-09-26', 500.00, 7.05, 507.05
+    FROM c
+    RETURNING id_estado_cuenta, id_cliente
+)
+INSERT INTO fiados (id_cliente, id_tienda, fecha_hora_compra, modalidad_pago, plazo_meses, monto_principal, dias_gracia_total,
+    monto_capitalizado, tasa_compensatoria_aplicada, id_estado_cuenta, fecha_pago_ciclo, ted_aplicada)
+SELECT id_cliente, 1, TIMESTAMP '2026-09-05 12:00:00', 'FIN_MES', 1, 500.00, 21,
+    500.00, 0.24, id_estado_cuenta, DATE '2026-09-26', 0.000666666666667
+FROM e;
+
+-- Prueba 2: cuotas con gracia, método francés
+WITH u AS (
+    INSERT INTO usuarios (username, email, password_hash, rol, nombres, apellidos, telefono)
+    SELECT 'cli_99000002_1', 'cliente_99000002_1@fiadocontrol.com', '!', 'CLIENTE', 'Excel', 'Prueba Dos', '900000000'
+    WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE id_tienda = 1 AND dni = '99000002')
+    ON CONFLICT DO NOTHING
+    RETURNING id_usuario
+), c AS (
+    INSERT INTO clientes (id_usuario, id_tienda, nombres, apellidos, dni, direccion, telefono, limite_credito, saldo_utilizado,
+        max_meses, tipo_tasa, periodo_tasa, tasa_compensatoria, tasa_moratoria, dia_corte, dia_pago)
+    SELECT id_usuario, 1, 'Excel', 'Prueba Dos', '99000002', 'Cliente ficticio de demostracion', '900000000', 900.00, 900.00,
+        3, 'EFECTIVA', 'ANUAL', 0.30, 0.00, 20, 26
+    FROM u
+    RETURNING id_cliente
+), f AS (
+    INSERT INTO fiados (id_cliente, id_tienda, fecha_hora_compra, modalidad_pago, plazo_meses, monto_principal, dias_gracia_total,
+        monto_capitalizado, tasa_compensatoria_aplicada, fecha_pago_ciclo, ted_aplicada)
+    SELECT id_cliente, 1, TIMESTAMP '2026-09-15 12:00:00', 'CUOTAS_FRANCES', 3, 900.00, 11,
+        907.24, 0.30, DATE '2026-09-26', 0.000729055255204
+    FROM c
+    RETURNING id_fiado
+)
+INSERT INTO cronograma_pagos (id_fiado, numero_cuota, fecha_vencimiento, saldo_inicial, cuota_fija, interes, amortizacion, saldo_final)
+SELECT f.id_fiado, q.*
+FROM f CROSS JOIN (VALUES
+    (1, DATE '2026-10-26', 907.24, 315.88, 20.05, 295.83, 611.41),
+    (2, DATE '2026-11-26', 611.41, 315.88, 13.51, 302.37, 309.04),
+    (3, DATE '2026-12-26', 309.04, 315.87, 6.83, 309.04, 0.00)
+) AS q;
