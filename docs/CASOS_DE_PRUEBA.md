@@ -1,5 +1,66 @@
 # Casos de prueba financieros
 
+## Casos del Excel validador
+
+Datos y resultados de `Validador de los 2 juegos de datos de prueba.xlsx`. Las tasas se muestran con 7 decimales, pero el Excel calcula con la tasa sin redondear. Los días se cuentan restando fechas reales.
+
+### Prueba 1: pago único con mora
+
+| Dato de entrada | Valor |
+|---|---|
+| Compra | 500.00 el 05/09/2026 |
+| Fecha de corte | 20/09/2026 |
+| Fecha de pago pactada | 26/09/2026 |
+| Fecha real de pago | 01/10/2026 |
+| Tasa compensatoria | TNA 24%, capitalización diaria |
+| Tasa moratoria | TNA 36%, capitalización diaria |
+
+| Resultado esperado | Valor |
+|---|---|
+| TED compensatoria | 0.0006667 |
+| Días normales | 21 |
+| Interés compensatorio | 7.05 |
+| Monto vencido | 507.05 |
+| TED de mora | 0.0010000 |
+| Días de mora | 5 |
+| Interés por mora | 2.54 |
+| **Total exigible** | **509.59** |
+
+| Orden del pago | Exigible | Pagado | Pendiente |
+|---|---|---|---|
+| 1. Interés por mora | 2.54 | 2.54 | 0.00 |
+| 2. Interés compensatorio | 7.05 | 7.05 | 0.00 |
+| 3. Capital | 500.00 | 500.00 | 0.00 |
+| **Total** | **509.59** | **509.59** | **0.00** |
+
+### Prueba 2: cuotas con gracia, método francés
+
+| Dato de entrada | Valor |
+|---|---|
+| Compra | 900.00 el 15/09/2026 |
+| Fecha de corte | 20/09/2026 |
+| Inicio del cronograma | 26/09/2026 |
+| Tasa | TEA 30% |
+| Cuotas | 3 |
+
+| Resultado esperado | Valor |
+|---|---|
+| TED | 0.0007291 |
+| TEM de 30 días | 0.0221045 |
+| Días de gracia | 11 |
+| Capital con gracia | 907.24 |
+| Cuota constante | 315.88 |
+
+| N.º | Fecha | Cuota | Interés | Amortización | Saldo |
+|---|---|---|---|---|---|
+| 0 | 26/09/2026 | | | | 907.24 |
+| 1 | 26/10/2026 | 315.88 | 20.05 | 295.83 | 611.41 |
+| 2 | 26/11/2026 | 315.88 | 13.51 | 302.37 | 309.04 |
+| 3 | 26/12/2026 | 315.87 | 6.83 | 309.04 | 0.00 |
+| **Total** | | **947.63** | **40.39** | **907.24** | |
+
+## Otros casos
+
 Todos usan corte el día 20, pago el día 26 y fechas de 2026.
 
 | Dato | Juego 1 | Juego 2 | Juego 3 |
